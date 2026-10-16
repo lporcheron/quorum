@@ -43,7 +43,10 @@ templ Home(p HomeProps) {
 
 						<label class="block" data-tz-row>
 							<span class="lbl">{ p.Loc.T("create.timezone_label") }</span>
-							<select class="field" name="timezone" data-tz-select>
+							<select class="field" name="timezone" data-tz-select data-tz-fixed?={ p.DefaultTimezone != "" }>
+								if !hasZone(p.Zones, d.Timezone) {
+									<option value={ d.Timezone } selected>{ TZLabel(d.Timezone, p.Now) }</option>
+								}
 								for _, z := range p.Zones {
 									<option value={ z.Name } selected?={ z.Name == d.Timezone }>{ ZoneLabel(z, p.Now) }</option>
 								}

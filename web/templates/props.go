@@ -26,6 +26,9 @@ type HomeProps struct {
 	// CanNotify offers the organizer email toggle: only an account can
 	// receive it, and only when the instance sends mail.
 	CanNotify bool
+	// DefaultTimezone is the creator's space preference: it seeds the
+	// form instead of the browser's zone. Empty = no preference.
+	DefaultTimezone string
 	// SpaceName is where a signed-in creator's poll will land.
 	SpaceName string
 	Error     string // localized message after a failed submission
@@ -58,7 +61,11 @@ func (p HomeProps) draft() CreateDraft {
 	if p.Submitted != nil {
 		return *p.Submitted
 	}
-	return CreateDraft{Kind: "timed", Timezone: "UTC", AllowComments: true, NotifyOrganizer: true}
+	tz := p.DefaultTimezone
+	if tz == "" {
+		tz = "UTC"
+	}
+	return CreateDraft{Kind: "timed", Timezone: tz, AllowComments: true, NotifyOrganizer: true}
 }
 
 // draftOptionsJSON seeds the calendar with the echoed options.

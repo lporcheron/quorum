@@ -227,7 +227,7 @@ if(initial.length){
 var first=new Date(initial[0].d+"T00:00:00");
 if(!isNaN(first))cursor=new Date(first.getFullYear(),first.getMonth(),1);
 }else if(browserTZ){
-$$("select[data-tz-select]",form).forEach((s)=>{ensureOption(s,browserTZ);s.value=browserTZ;});
+$$("select[data-tz-select]:not([data-tz-fixed])",form).forEach((s)=>{ensureOption(s,browserTZ);s.value=browserTZ;});
 }
 function mode(){
 var c=$("input[name=kind]:checked",form);

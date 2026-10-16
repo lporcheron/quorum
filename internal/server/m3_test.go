@@ -269,3 +269,21 @@ func TestDashboardListsEverySpace(t *testing.T) {
 		t.Errorf("stranger's dashboard lists a poll from a space they are not in")
 	}
 }
+
+// TestSpaceDefaultTimezoneSeedsTheForm: a space's default zone is the
+// one the creation form starts on, and the script is told to keep it.
+func TestSpaceDefaultTimezoneSeedsTheForm(t *testing.T) {
+	ts, mailer := newTestServer(t)
+	owner := jarClient(t)
+	signInByEmail(t, ts, mailer, owner, "owner@example.com")
+	spacePath := createSpace(t, ts, owner, "Tokyo office")
+	if resp, _ := cPostS(t, ts, owner, spacePath+"/settings", url.Values{
+		"name": {"Tokyo office"}, "default_timezone": {"Asia/Tokyo"}, "retention_days": {""},
+	}); resp.StatusCode != http.StatusOK {
+		t.Fatal("settings")
+	}
+	_, body := cGet(t, owner, ts.URL+"/")
+	if !strings.Contains(body, `data-tz-fixed`) || !strings.Contains(body, `<option value="Asia/Tokyo" selected`) {
+		t.Errorf("creation form does not start on the space zone")
+	}
+}

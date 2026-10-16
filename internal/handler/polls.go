@@ -33,6 +33,7 @@ func (h *Handler) homeProps(r *http.Request) templates.HomeProps {
 	if user != nil {
 		if sp, _, err := h.currentSpace(r, user); err == nil {
 			props.SpaceName = sp.Name
+			props.DefaultTimezone = sp.DefaultTimezone
 		}
 	}
 	return props
