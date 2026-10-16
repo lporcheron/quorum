@@ -91,12 +91,13 @@
 		});
 	});
 
-	// three-state control: space cycles
+	// three-state control: space picks the focused state, then cycles
 
 	on("keydown", (ev) => {
 		var seg = ev.key === " " && ev.target.type === "radio" && ev.target.closest("[data-seg]");
 		if (!seg) return;
 		ev.preventDefault();
+		if (!ev.target.checked) { ev.target.checked = true; return; }
 		var radios = $$("input[type=radio]", seg);
 		var next = radios[(radios.indexOf(ev.target) + 1) % radios.length];
 		next.checked = true;
