@@ -228,6 +228,10 @@ func TestAdminManagement(t *testing.T) {
 
 	// Delete the poll.
 	resp, _ = postForm(t, ts, freshAdmin+"/delete", nil)
+	if resp.StatusCode != http.StatusUnprocessableEntity {
+		t.Errorf("delete without the confirmation box: %d, want 422", resp.StatusCode)
+	}
+	resp, _ = postForm(t, ts, freshAdmin+"/delete", url.Values{"confirm": {"1"}})
 	if resp.StatusCode != http.StatusOK || resp.Request.URL.Path != "/" {
 		t.Fatalf("delete: %d at %s", resp.StatusCode, resp.Request.URL.Path)
 	}

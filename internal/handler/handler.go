@@ -164,6 +164,19 @@ func (h *Handler) sendMail(ctx context.Context, to, subject, body, ctaLabel, cta
 	return h.mailer.Send(ctx, mail.Message{To: to, Subject: subject, Text: body, HTML: html})
 }
 
+// confirmed guards an irreversible action: its form carries a required
+// "confirm" checkbox, so the check holds without JavaScript too.
+func (h *Handler) confirmed(w http.ResponseWriter, r *http.Request) bool {
+	if !h.parseForm(w, r) {
+		return false
+	}
+	if r.PostForm.Get("confirm") != "1" {
+		h.renderError(w, r, http.StatusUnprocessableEntity, "error.confirm_required")
+		return false
+	}
+	return true
+}
+
 // atoiInRange parses a bounded integer form field.
 func atoiInRange(s string, min, max int) (int, error) {
 	n, err := strconv.Atoi(strings.TrimSpace(s))

@@ -69,7 +69,7 @@ func TestAccountDeletionFlow(t *testing.T) {
 	signInByEmail(t, ts, mailer, other, "other@example.com")
 	cPostS(t, ts, other, "/invitations/"+m[1], nil)
 
-	resp, _ = cPostS(t, ts, c, "/account/delete", nil)
+	resp, _ = cPostS(t, ts, c, "/account/delete", url.Values{"confirm": {"1"}})
 	if resp.StatusCode != http.StatusConflict {
 		t.Fatalf("deletion while owning a shared space: %d, want 409", resp.StatusCode)
 	}
@@ -82,6 +82,10 @@ func TestAccountDeletionFlow(t *testing.T) {
 	}
 	cPostS(t, ts, c, spacePath+"/members/"+tm[1]+"/transfer", nil)
 	resp, _ = cPostS(t, ts, c, "/account/delete", nil)
+	if resp.StatusCode != http.StatusUnprocessableEntity {
+		t.Fatalf("delete account without the confirmation box: %d, want 422", resp.StatusCode)
+	}
+	resp, _ = cPostS(t, ts, c, "/account/delete", url.Values{"confirm": {"1"}})
 	if resp.StatusCode != http.StatusOK || resp.Request.URL.Path != "/" {
 		t.Fatalf("delete account: %d at %s", resp.StatusCode, resp.Request.URL.Path)
 	}

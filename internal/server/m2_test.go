@@ -249,7 +249,7 @@ func TestDeletedAccountSessionDoesNotCarryOver(t *testing.T) {
 	laptop, phone := jarClient(t), jarClient(t)
 	signInByEmail(t, ts, mailer, laptop, "leaver@example.com")
 	signInByEmail(t, ts, mailer, phone, "leaver@example.com")
-	if resp, _ := cPostS(t, ts, laptop, "/account/delete", nil); resp.StatusCode != http.StatusOK {
+	if resp, _ := cPostS(t, ts, laptop, "/account/delete", url.Values{"confirm": {"1"}}); resp.StatusCode != http.StatusOK {
 		t.Fatalf("delete account: %d", resp.StatusCode)
 	}
 

@@ -277,8 +277,12 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				</form>
 				<form method="post" action={ templ.URL(a.adminPath("/delete")) }>
 					@csrfField()
-					<button class="btn btn-sm btn-danger" type="submit" data-confirm={ a.Loc.T("admin.confirm_delete_poll") }>{ a.Loc.T("admin.delete_poll") }</button>
-					<span class="ml-2 text-ink/70">{ a.Loc.T("admin.delete_help") }</span>
+					<p class="text-ink/70">{ a.Loc.T("admin.delete_help") }</p>
+					<label class="mt-2 flex items-center gap-2">
+						<input type="checkbox" name="confirm" value="1" required/>
+						{ a.Loc.T("admin.delete_poll_check") }
+					</label>
+					<button class="btn btn-sm btn-danger mt-2" type="submit">{ a.Loc.T("admin.delete_poll") }</button>
 				</form>
 			</div>
 		</section>

@@ -239,7 +239,7 @@ func (h *Handler) RegenerateAdminToken(w http.ResponseWriter, r *http.Request) {
 // DeletePoll removes the poll entirely.
 func (h *Handler) DeletePoll(w http.ResponseWriter, r *http.Request) {
 	p, _, ok := h.adminContext(w, r)
-	if !ok {
+	if !ok || !h.confirmed(w, r) {
 		return
 	}
 	if err := h.polls.Delete(r.Context(), p); err != nil {

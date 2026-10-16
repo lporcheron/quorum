@@ -28,6 +28,9 @@ func (h *Handler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
 		redirect(w, r, "/login?next=/account")
 		return
 	}
+	if !h.confirmed(w, r) {
+		return
+	}
 	if err := h.auth.DeleteAccount(r.Context(), user.ID); err != nil {
 		if errors.Is(err, auth.ErrOwnsSharedSpace) {
 			h.renderError(w, r, http.StatusConflict, "error.owns_shared_space")

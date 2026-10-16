@@ -277,6 +277,9 @@ other = "Régénérer le lien d'administration"
 [admin.regenerate_help]
 other = "Le lien actuel cesse de fonctionner immédiatement."
 
+[admin.delete_poll_check]
+other = "Je comprends : le sondage, ses votes et ses commentaires sont supprimés définitivement."
+
 [admin.delete_poll]
 other = "Supprimer ce sondage"
 
@@ -631,6 +634,9 @@ other = "Ce sondage est déjà tranché."
 [error.no_answer]
 other = "Répondez pour au moins une date. Les dates laissées vides comptent comme « sans réponse »."
 
+[error.confirm_required]
+other = "Cochez la case de confirmation, puis supprimez à nouveau."
+
 [error.options_locked]
 other = "Ce sondage est décidé. Rouvrez le vote pour changer ses dates."
 
@@ -743,14 +749,14 @@ other = "Mon compte"
 [account.heading]
 other = "Mon compte"
 
+[account.delete_check]
+other = "Je comprends : mon compte et mes sondages personnels sont supprimés définitivement."
+
 [account.delete_submit]
 other = "Supprimer mon compte"
 
 [account.delete_help]
 other = "Supprime votre compte, vos sondages, vos votes et vos commentaires. Les sondages créés dans des espaces partagés restent à leur espace. Si vous possédez un espace avec d'autres membres, transférez-le d'abord. Sans retour en arrière."
-
-[account.delete_confirm]
-other = "Supprimer votre compte et toutes vos données ? Cette action est définitive."
 
 [create.notify_organizer]
 other = "M'envoyer un email à chaque vote et commentaire"
@@ -835,9 +841,6 @@ other = "Retirer ce participant et ses votes ?"
 
 [admin.confirm_regenerate]
 other = "Créer un nouveau lien admin ? L'actuel cessera de fonctionner."
-
-[admin.confirm_delete_poll]
-other = "Supprimer ce sondage, ses votes et ses commentaires ? C'est définitif."
 
 [admin.confirm_cancel_event]
 other = "Annuler cet événement ? Tous ceux qui ont reçu l'invitation recevront une annulation."

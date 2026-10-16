@@ -277,6 +277,9 @@ other = "Regenerate the admin link"
 [admin.regenerate_help]
 other = "The current link stops working immediately."
 
+[admin.delete_poll_check]
+other = "I understand: the poll, its votes and its comments are deleted for good."
+
 [admin.delete_poll]
 other = "Delete this poll"
 
@@ -631,6 +634,9 @@ other = "This poll is already decided."
 [error.no_answer]
 other = "Answer at least one date. Dates you leave blank count as no answer."
 
+[error.confirm_required]
+other = "Tick the confirmation box, then delete again."
+
 [error.options_locked]
 other = "This poll is decided. Reopen voting to change its dates."
 
@@ -743,14 +749,14 @@ other = "My account"
 [account.heading]
 other = "My account"
 
+[account.delete_check]
+other = "I understand: my account and my personal polls are deleted for good."
+
 [account.delete_submit]
 other = "Delete my account"
 
 [account.delete_help]
 other = "Deletes your account, your polls, your votes and your comments. Polls you created inside shared spaces stay with their space. If you own a space with other members, transfer it first. No undo."
-
-[account.delete_confirm]
-other = "Delete your account and all your data? This cannot be undone."
 
 [create.notify_organizer]
 other = "Email me on new votes and comments"
@@ -835,9 +841,6 @@ other = "Remove this participant and their votes?"
 
 [admin.confirm_regenerate]
 other = "Make a new admin link? The current one stops working."
-
-[admin.confirm_delete_poll]
-other = "Delete this poll, its votes and comments? This cannot be undone."
 
 [admin.confirm_cancel_event]
 other = "Cancel this event? Everyone who got the invitation receives a cancellation."
