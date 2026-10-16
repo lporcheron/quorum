@@ -304,3 +304,25 @@ func TestSpaceDefaultTimezoneSeedsTheForm(t *testing.T) {
 		t.Errorf("creation form does not start on the space zone")
 	}
 }
+
+// TestRefusedSpaceFormsStayInPlace: a refused invitation or settings
+// change comes back on the space page, message beside the form and
+// input kept — not on a bare error page.
+func TestRefusedSpaceFormsStayInPlace(t *testing.T) {
+	ts, mailer := newTestServer(t)
+	owner := jarClient(t)
+	signInByEmail(t, ts, mailer, owner, "owner@example.com")
+	spacePath := createSpace(t, ts, owner, "Crew")
+
+	resp, body := cPostS(t, ts, owner, spacePath+"/invitations", url.Values{"email": {"owner@example.com"}, "role": {"admin"}})
+	if resp.StatusCode != http.StatusConflict || !strings.Contains(body, `id="invite-error"`) ||
+		!strings.Contains(body, `value="owner@example.com"`) || !strings.Contains(body, `<option value="admin" selected`) {
+		t.Errorf("refused invitation: %d, form not re-rendered with input", resp.StatusCode)
+	}
+
+	resp, body = cPostS(t, ts, owner, spacePath+"/settings", url.Values{"name": {"Crew"}, "retention_days": {"99999"}})
+	if resp.StatusCode != http.StatusUnprocessableEntity || !strings.Contains(body, `id="settings-error"`) ||
+		!strings.Contains(body, `value="99999"`) {
+		t.Errorf("refused settings: %d, form not re-rendered with input", resp.StatusCode)
+	}
+}

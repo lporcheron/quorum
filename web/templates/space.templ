@@ -20,6 +20,28 @@ type SpaceSettingsProps struct {
 	InviteLink  string // shown once when SMTP is off
 	InviteSent  bool
 	Saved       bool
+	// A refused form comes back with its message and what was typed.
+	SettingsError  string
+	SettingsField  string
+	NameDraft      string
+	RetentionDraft string
+	InviteError    string
+	InviteEmail    string
+	InviteRole     space.Role
+}
+
+func (p SpaceSettingsProps) nameValue() string {
+	if p.SettingsError != "" {
+		return p.NameDraft
+	}
+	return p.Space.Name
+}
+
+func (p SpaceSettingsProps) retentionValue() string {
+	if p.SettingsError != "" {
+		return p.RetentionDraft
+	}
+	return fmt.Sprintf("%d", p.Space.RetentionDays)
 }
 
 func (p SpaceSettingsProps) isAdmin() bool { return p.Role.AtLeast(space.RoleAdmin) }
@@ -110,17 +132,20 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 						}
 					</ul>
 				}
+				if p.InviteError != "" {
+					<p class="error mt-4" role="alert" id="invite-error">{ p.InviteError }</p>
+				}
 				<form method="post" action={ templ.URL(p.path("/invitations")) } class="mt-4 flex flex-wrap items-end gap-2">
 					@csrfField()
 					<label class="block">
 						<span class="lbl">{ p.Loc.T("space.invite_email") }</span>
-						<input class="field" type="email" name="email" required/>
+						<input class="field" type="email" name="email" autocomplete="off" required value={ p.InviteEmail } { fieldAttrs(p.InviteError != "", "invite-error")... }/>
 					</label>
 					<label class="block">
 						<span class="lbl">{ p.Loc.T("space.invite_role") }</span>
 						<select class="field" name="role">
-							<option value="member" selected>{ p.Loc.T("space.role_member") }</option>
-							<option value="admin">{ p.Loc.T("space.role_admin") }</option>
+							<option value="member" selected?={ p.InviteRole != space.RoleAdmin }>{ p.Loc.T("space.role_member") }</option>
+							<option value="admin" selected?={ p.InviteRole == space.RoleAdmin }>{ p.Loc.T("space.role_admin") }</option>
 						</select>
 					</label>
 					<button class="btn" type="submit">{ p.Loc.T("space.invite_submit") }</button>
@@ -130,15 +155,18 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 		if p.isAdmin() {
 			<section class="panel mt-6">
 				<h2 class="panel-title">{ p.Loc.T("space.settings_heading") }</h2>
+				if p.SettingsError != "" {
+					<p class="error mt-3" role="alert" id="settings-error">{ p.SettingsError }</p>
+				}
 				<form method="post" action={ templ.URL(p.path("/settings")) } class="mt-3 space-y-4">
 					@csrfField()
 					<label class="block">
 						<span class="lbl">{ p.Loc.T("space.name_label") }</span>
-						<input class="field w-full" type="text" name="name" required maxlength="100" value={ p.Space.Name }/>
+						<input class="field w-full" type="text" name="name" required maxlength="100" value={ p.nameValue() } { fieldAttrs(p.SettingsField == "name", "settings-error")... }/>
 					</label>
 					<label class="block">
 						<span class="lbl">{ p.Loc.T("space.default_tz_label") }</span>
-						<select class="field" name="default_timezone">
+						<select class="field" name="default_timezone" { fieldAttrs(p.SettingsField == "default_timezone", "settings-error")... }>
 							<option value="" selected?={ p.Space.DefaultTimezone == "" }>{ p.Loc.T("space.default_tz_none") }</option>
 							for _, tz := range p.Timezones {
 								<option value={ tz } selected?={ tz == p.Space.DefaultTimezone }>{ tz }</option>
@@ -147,7 +175,7 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 					</label>
 					<label class="block">
 						<span class="lbl">{ p.Loc.T("space.retention_label") }</span>
-						<input class="field" type="number" name="retention_days" min="0" max="3650" value={ fmt.Sprintf("%d", p.Space.RetentionDays) }/>
+						<input class="field" type="number" name="retention_days" min="0" max="3650" value={ p.retentionValue() } { fieldAttrs(p.SettingsField == "retention_days", "settings-error")... }/>
 						<span class="mt-1 block text-xs text-ink/70">{ p.Loc.T("space.retention_help") }</span>
 					</label>
 					<button class="btn" type="submit">{ p.Loc.T("admin.save") }</button>

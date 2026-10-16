@@ -17,32 +17,58 @@ const (
 	sessInviteSentKey = "flash.inviteSent"
 )
 
-// spaceError maps space domain errors to pages.
-func (h *Handler) spaceError(w http.ResponseWriter, r *http.Request, err error) {
+// spaceErrStatus maps a space domain error to a status and message id;
+// 500 for anything unexpected.
+func spaceErrStatus(err error) (int, string) {
 	switch {
 	case errors.Is(err, space.ErrNotFound):
-		h.renderError(w, r, http.StatusNotFound, "error.space_not_found")
+		return http.StatusNotFound, "error.space_not_found"
 	case errors.Is(err, space.ErrForbidden):
-		h.renderError(w, r, http.StatusForbidden, "error.not_allowed")
+		return http.StatusForbidden, "error.not_allowed"
 	case errors.Is(err, space.ErrNameRequired):
-		h.renderError(w, r, http.StatusUnprocessableEntity, "error.space_name_required")
+		return http.StatusUnprocessableEntity, "error.space_name_required"
 	case errors.Is(err, space.ErrBadTimezone):
-		h.renderError(w, r, http.StatusUnprocessableEntity, "error.bad_timezone")
+		return http.StatusUnprocessableEntity, "error.bad_timezone"
 	case errors.Is(err, space.ErrBadRetention):
-		h.renderError(w, r, http.StatusUnprocessableEntity, "error.bad_retention")
+		return http.StatusUnprocessableEntity, "error.bad_retention"
 	case errors.Is(err, space.ErrBadEmail):
-		h.renderError(w, r, http.StatusUnprocessableEntity, "error.invite_bad_email")
+		return http.StatusUnprocessableEntity, "error.invite_bad_email"
 	case errors.Is(err, space.ErrAlreadyMember):
-		h.renderError(w, r, http.StatusConflict, "error.already_member")
+		return http.StatusConflict, "error.already_member"
 	case errors.Is(err, space.ErrInvalidInvitation):
-		h.renderSignInError(w, r, http.StatusForbidden, "error.invalid_invitation")
+		return http.StatusForbidden, "error.invalid_invitation"
 	case errors.Is(err, space.ErrOwnerImmovable):
-		h.renderError(w, r, http.StatusConflict, "error.owner_immovable")
+		return http.StatusConflict, "error.owner_immovable"
 	case errors.Is(err, space.ErrNotAMember):
-		h.renderError(w, r, http.StatusUnprocessableEntity, "error.not_a_member")
-	default:
+		return http.StatusUnprocessableEntity, "error.not_a_member"
+	}
+	return http.StatusInternalServerError, "error.internal"
+}
+
+// settingsField names the space settings field a refusal is about.
+func settingsField(err error) string {
+	switch {
+	case errors.Is(err, space.ErrNameRequired):
+		return "name"
+	case errors.Is(err, space.ErrBadTimezone):
+		return "default_timezone"
+	case errors.Is(err, space.ErrBadRetention):
+		return "retention_days"
+	}
+	return ""
+}
+
+// spaceError maps space domain errors to pages.
+func (h *Handler) spaceError(w http.ResponseWriter, r *http.Request, err error) {
+	status, msgID := spaceErrStatus(err)
+	switch {
+	case errors.Is(err, space.ErrInvalidInvitation):
+		h.renderSignInError(w, r, status, msgID)
+	case status >= 500:
 		h.log.ErrorContext(r.Context(), "space error", "error", err, "path", RedactPath(r.URL.Path))
-		h.renderError(w, r, http.StatusInternalServerError, "error.internal")
+		h.renderError(w, r, status, msgID)
+	default:
+		h.renderError(w, r, status, msgID)
 	}
 }
 
@@ -208,6 +234,22 @@ func (h *Handler) ShowSpaceSettings(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	h.renderSpacePage(w, r, sp, role, http.StatusOK, nil)
+}
+
+// rerenderSpaceForm shows the space page again after a refused form,
+// the message beside that form and what was typed still in it. Access
+// errors and server faults keep the error page.
+func (h *Handler) rerenderSpaceForm(w http.ResponseWriter, r *http.Request, sp space.Space, role space.Role, err error, set func(*templates.SpaceSettingsProps, string)) {
+	status, msgID := spaceErrStatus(err)
+	if status >= 500 || status == http.StatusForbidden || status == http.StatusNotFound {
+		h.spaceError(w, r, err)
+		return
+	}
+	h.renderSpacePage(w, r, sp, role, status, func(p *templates.SpaceSettingsProps) { set(p, p.Loc.T(msgID)) })
+}
+
+func (h *Handler) renderSpacePage(w http.ResponseWriter, r *http.Request, sp space.Space, role space.Role, status int, set func(*templates.SpaceSettingsProps)) {
 	user := h.currentUser(r)
 	members, err := h.spaces.Members(r.Context(), sp, user.ID)
 	if err != nil {
@@ -221,7 +263,7 @@ func (h *Handler) ShowSpaceSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	h.render(w, r, http.StatusOK, templates.SpaceSettingsPage(templates.SpaceSettingsProps{
+	props := templates.SpaceSettingsProps{
 		Loc:         h.locale(r),
 		User:        user,
 		Space:       sp,
@@ -232,23 +274,36 @@ func (h *Handler) ShowSpaceSettings(w http.ResponseWriter, r *http.Request) {
 		InviteLink:  h.sessions.PopString(r.Context(), sessInviteLinkKey),
 		InviteSent:  h.sessions.PopBool(r.Context(), sessInviteSentKey),
 		Saved:       r.URL.Query().Get("saved") == "1",
-	}))
+	}
+	if set != nil {
+		set(&props)
+	}
+	h.render(w, r, status, templates.SpaceSettingsPage(props))
 }
 
 // UpdateSpaceSettings saves name, default timezone and retention.
 func (h *Handler) UpdateSpaceSettings(w http.ResponseWriter, r *http.Request) {
-	sp, _, ok := h.spaceCtx(w, r, space.RoleAdmin)
+	sp, role, ok := h.spaceCtx(w, r, space.RoleAdmin)
 	if !ok {
 		return
 	}
 	if !h.parseForm(w, r) {
 		return
 	}
+	refused := func(err error) {
+		h.rerenderSpaceForm(w, r, sp, role, err, func(p *templates.SpaceSettingsProps, msg string) {
+			p.SettingsError = msg
+			p.SettingsField = settingsField(err)
+			p.NameDraft = r.PostForm.Get("name")
+			p.Space.DefaultTimezone = r.PostForm.Get("default_timezone")
+			p.RetentionDraft = r.PostForm.Get("retention_days")
+		})
+	}
 	retention := 0
 	if v := r.PostForm.Get("retention_days"); v != "" {
 		n, err := atoiInRange(v, 0, 3650)
 		if err != nil {
-			h.spaceError(w, r, space.ErrBadRetention)
+			refused(space.ErrBadRetention)
 			return
 		}
 		retention = n
@@ -256,7 +311,7 @@ func (h *Handler) UpdateSpaceSettings(w http.ResponseWriter, r *http.Request) {
 	err := h.spaces.UpdateSettings(r.Context(), sp, h.currentUser(r).ID,
 		r.PostForm.Get("name"), r.PostForm.Get("default_timezone"), retention)
 	if err != nil {
-		h.spaceError(w, r, err)
+		refused(err)
 		return
 	}
 	redirect(w, r, "/spaces/"+sp.Slug+"/settings?saved=1")
@@ -265,7 +320,7 @@ func (h *Handler) UpdateSpaceSettings(w http.ResponseWriter, r *http.Request) {
 // InviteMember creates an invitation; emailed when SMTP is up,
 // otherwise the link is shown once for manual delivery.
 func (h *Handler) InviteMember(w http.ResponseWriter, r *http.Request) {
-	sp, _, ok := h.spaceCtx(w, r, space.RoleAdmin)
+	sp, viewerRole, ok := h.spaceCtx(w, r, space.RoleAdmin)
 	if !ok {
 		return
 	}
@@ -284,7 +339,11 @@ func (h *Handler) InviteMember(w http.ResponseWriter, r *http.Request) {
 	}
 	token, err := h.spaces.Invite(r.Context(), sp, inviter, email, role)
 	if err != nil {
-		h.spaceError(w, r, err)
+		h.rerenderSpaceForm(w, r, sp, viewerRole, err, func(p *templates.SpaceSettingsProps, msg string) {
+			p.InviteError = msg
+			p.InviteEmail = email
+			p.InviteRole = role
+		})
 		return
 	}
 	link := h.baseURL + "/invitations/" + token
