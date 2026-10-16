@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -140,6 +141,10 @@ func (h *Handler) editContext(w http.ResponseWriter, r *http.Request) (poll.Poll
 	}
 	token := r.PathValue("editToken")
 	pa, err := h.polls.ParticipantByToken(r.Context(), p, token)
+	if errors.Is(err, poll.ErrNotFound) {
+		h.renderErrorTo(w, r, http.StatusNotFound, "error.edit_link_gone", "/polls/"+p.PublicID)
+		return poll.Poll{}, poll.Participant{}, "", false
+	}
 	if err != nil {
 		h.domainError(w, r, err)
 		return poll.Poll{}, poll.Participant{}, "", false

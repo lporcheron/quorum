@@ -301,6 +301,24 @@ other = "This poll does not exist. Check the link you received."
 [error.forbidden]
 other = "This link is not valid. If the admin link was regenerated, use the newest one."
 
+[error.edit_link_gone]
+other = "This personal link no longer works: your vote may have been removed. Open the poll to vote again."
+
+[error.space_not_found]
+other = "This space does not exist, or you are not one of its members."
+
+[error.not_allowed]
+other = "Your account cannot open this page. Ask the organizer or a space admin for access."
+
+[error.admin_only]
+other = "This page is for the administrators of this instance."
+
+[error.space_name_required]
+other = "Give the space a name."
+
+[error.invite_bad_email]
+other = "Enter a valid email address to invite."
+
 [error.title_required]
 other = "Give the poll a title."
 

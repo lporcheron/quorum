@@ -58,7 +58,7 @@ func (h *Handler) provider(key string) *auth.Provider {
 func (h *Handler) OAuthStart(w http.ResponseWriter, r *http.Request) {
 	p := h.provider(r.PathValue("provider"))
 	if p == nil {
-		h.renderError(w, r, http.StatusNotFound, "error.not_found")
+		h.renderError(w, r, http.StatusNotFound, "error.page_not_found")
 		return
 	}
 	url, fs, err := p.Begin(r.Context())
@@ -76,7 +76,7 @@ func (h *Handler) OAuthStart(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) OAuthCallback(w http.ResponseWriter, r *http.Request) {
 	p := h.provider(r.PathValue("provider"))
 	if p == nil {
-		h.renderError(w, r, http.StatusNotFound, "error.not_found")
+		h.renderError(w, r, http.StatusNotFound, "error.page_not_found")
 		return
 	}
 	flow := h.sessions.PopString(r.Context(), sessFlowKey)

@@ -350,9 +350,14 @@ func (h *Handler) parseForm(w http.ResponseWriter, r *http.Request) bool {
 }
 
 func (h *Handler) renderError(w http.ResponseWriter, r *http.Request, status int, msgID string) {
+	h.renderErrorTo(w, r, status, msgID, backToPoll(r, status))
+}
+
+// renderErrorTo is renderError with an explicit way back.
+func (h *Handler) renderErrorTo(w http.ResponseWriter, r *http.Request, status int, msgID, back string) {
 	loc := h.locale(r)
 	h.render(w, r, status, templates.ErrorPage(templates.ErrorProps{
-		Loc: loc, User: h.currentUser(r), Message: loc.T(msgID), BackURL: backToPoll(r, status),
+		Loc: loc, User: h.currentUser(r), Message: loc.T(msgID), BackURL: back,
 	}))
 }
 

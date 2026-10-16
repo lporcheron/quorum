@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -29,6 +30,10 @@ func (h *Handler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	token := r.PostForm.Get("ptoken")
 	if token != "" {
 		pa, err := h.polls.ParticipantByToken(r.Context(), p, token)
+		if errors.Is(err, poll.ErrNotFound) {
+			h.renderErrorTo(w, r, http.StatusNotFound, "error.edit_link_gone", back)
+			return
+		}
 		if err != nil {
 			h.domainError(w, r, err)
 			return

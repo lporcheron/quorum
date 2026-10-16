@@ -22,7 +22,7 @@ func (h *Handler) instanceAdmin(w http.ResponseWriter, r *http.Request) (*auth.U
 		return nil, false
 	}
 	if !h.adminEmails[user.Email] {
-		h.renderError(w, r, http.StatusForbidden, "error.forbidden")
+		h.renderError(w, r, http.StatusForbidden, "error.admin_only")
 		return nil, false
 	}
 	return user, true

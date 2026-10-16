@@ -301,6 +301,24 @@ other = "Ce sondage n'existe pas. Vérifiez le lien reçu."
 [error.forbidden]
 other = "Ce lien n'est pas valide. Si le lien d'administration a été régénéré, utilisez le plus récent."
 
+[error.edit_link_gone]
+other = "Ce lien personnel ne fonctionne plus : votre vote a peut-être été retiré. Ouvrez le sondage pour voter à nouveau."
+
+[error.space_not_found]
+other = "Cet espace n'existe pas, ou vous n'en êtes pas membre."
+
+[error.not_allowed]
+other = "Votre compte ne peut pas ouvrir cette page. Demandez l'accès à l'organisateur ou à un admin de l'espace."
+
+[error.admin_only]
+other = "Cette page est réservée aux administrateurs de cette instance."
+
+[error.space_name_required]
+other = "Donnez un nom à l'espace."
+
+[error.invite_bad_email]
+other = "Saisissez une adresse email valide à inviter."
+
 [error.title_required]
 other = "Donnez un titre au sondage."
 

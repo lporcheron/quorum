@@ -21,17 +21,17 @@ const (
 func (h *Handler) spaceError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, space.ErrNotFound):
-		h.renderError(w, r, http.StatusNotFound, "error.not_found")
+		h.renderError(w, r, http.StatusNotFound, "error.space_not_found")
 	case errors.Is(err, space.ErrForbidden):
-		h.renderError(w, r, http.StatusForbidden, "error.forbidden")
+		h.renderError(w, r, http.StatusForbidden, "error.not_allowed")
 	case errors.Is(err, space.ErrNameRequired):
-		h.renderError(w, r, http.StatusUnprocessableEntity, "error.title_required")
+		h.renderError(w, r, http.StatusUnprocessableEntity, "error.space_name_required")
 	case errors.Is(err, space.ErrBadTimezone):
 		h.renderError(w, r, http.StatusUnprocessableEntity, "error.bad_timezone")
 	case errors.Is(err, space.ErrBadRetention):
 		h.renderError(w, r, http.StatusUnprocessableEntity, "error.bad_retention")
 	case errors.Is(err, space.ErrBadEmail):
-		h.renderError(w, r, http.StatusUnprocessableEntity, "error.email_required")
+		h.renderError(w, r, http.StatusUnprocessableEntity, "error.invite_bad_email")
 	case errors.Is(err, space.ErrAlreadyMember):
 		h.renderError(w, r, http.StatusConflict, "error.already_member")
 	case errors.Is(err, space.ErrInvalidInvitation):

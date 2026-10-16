@@ -38,7 +38,7 @@ func (h *Handler) adminContext(w http.ResponseWriter, r *http.Request) (poll.Pol
 		return poll.Poll{}, "", false
 	}
 	if !h.canManage(r, p, user.ID) {
-		h.renderError(w, r, http.StatusForbidden, "error.forbidden")
+		h.renderError(w, r, http.StatusForbidden, "error.not_allowed")
 		return poll.Poll{}, "", false
 	}
 	return p, base, true
