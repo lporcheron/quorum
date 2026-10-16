@@ -102,9 +102,7 @@ templ matrix(p PollPageProps) {
 				}
 				<div class="contents" role="row">
 					<div class="qcell qtally-label qpin text-xs text-ink/60" role="rowheader">
-						if hasWinner(p.View.Tallies) {
-							{ p.Loc.T("poll.winner") }
-						}
+						{ p.Loc.T("poll.totals_label") }
 					</div>
 					for i := range p.View.Options {
 						@tallyCell(p, i)

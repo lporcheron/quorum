@@ -108,6 +108,12 @@ other = "Leading option"
 [poll.results_label]
 other = "Results"
 
+[poll.totals_label]
+other = "Yes, +if need be"
+
+[csv.totals]
+other = "Totals (yes / if need be / no)"
+
 [poll.final_choice]
 other = "Final date"
 

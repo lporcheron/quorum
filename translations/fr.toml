@@ -108,6 +108,12 @@ other = "Option en tête"
 [poll.results_label]
 other = "Résultats"
 
+[poll.totals_label]
+other = "Oui, +si nécessaire"
+
+[csv.totals]
+other = "Totaux (oui / si nécessaire / non)"
+
 [poll.final_choice]
 other = "Date retenue"
 

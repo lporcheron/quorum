@@ -261,15 +261,6 @@ func winnerKey(st poll.Status) string {
 	return "poll.winner"
 }
 
-func hasWinner(tallies []poll.Tally) bool {
-	for _, t := range tallies {
-		if t.Winner {
-			return true
-		}
-	}
-	return false
-}
-
 func contains(list []string, s string) bool {
 	for _, v := range list {
 		if v == s {

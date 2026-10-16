@@ -200,7 +200,7 @@ func TestCSVExport(t *testing.T) {
 	if resp.StatusCode != http.StatusOK || !strings.Contains(resp.Header.Get("Content-Type"), "text/csv") {
 		t.Fatalf("export: %d %s", resp.StatusCode, resp.Header.Get("Content-Type"))
 	}
-	for _, want := range []string{"Ada", "ada@example.com", "yes", "no", "19:00"} {
+	for _, want := range []string{"Ada", "ada@example.com", "Yes", "No", "19:00 – 21:00 (Europe/Paris)", "Totals (yes / if need be / no)"} {
 		if !strings.Contains(csvBody, want) {
 			t.Errorf("csv missing %q:\n%s", want, csvBody)
 		}

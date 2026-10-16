@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lporcheron/quorum/internal/i18n"
 	"github.com/lporcheron/quorum/internal/ics"
 	"github.com/lporcheron/quorum/internal/poll"
 	"github.com/lporcheron/quorum/web/templates"
@@ -113,7 +114,11 @@ func (h *Handler) ExportCSV(w http.ResponseWriter, r *http.Request) {
 
 	header := []string{loc.T("vote.name_label"), loc.T("vote.email_label")}
 	for _, o := range v.Options {
-		header = append(header, templates.OptionLabel(loc.Lang, o, p.TZ()))
+		label := templates.OptionLabel(loc.Lang, o, p.TZ())
+		if p.Kind == poll.KindTimed {
+			label += " (" + p.Timezone + ")"
+		}
+		header = append(header, label)
 	}
 	if err := writeCSVRow(cw, header); err != nil {
 		return
@@ -121,19 +126,32 @@ func (h *Handler) ExportCSV(w http.ResponseWriter, r *http.Request) {
 	for _, pa := range v.Participants {
 		row := []string{pa.Name, pa.Email}
 		for _, o := range v.Options {
-			row = append(row, string(v.Votes[pa.ID][o.ID]))
+			row = append(row, csvVote(loc, v.Votes[pa.ID][o.ID]))
 		}
 		if err := writeCSVRow(cw, row); err != nil {
 			return
 		}
 	}
-	tally := []string{loc.T("poll.winner"), ""}
+	tally := []string{loc.T("csv.totals"), ""}
 	for i := range v.Options {
 		t := v.Tallies[i]
 		tally = append(tally, fmt.Sprintf("%d/%d/%d", t.Yes, t.IfNeedBe, t.No))
 	}
 	writeCSVRow(cw, tally) //nolint:errcheck // best-effort trailer
 	cw.Flush()
+}
+
+// csvVote spells a vote in the reader's language; no answer stays empty.
+func csvVote(loc *i18n.Locale, v poll.VoteValue) string {
+	switch v {
+	case poll.VoteYes:
+		return loc.T("vote.yes")
+	case poll.VoteIfNeedBe:
+		return loc.T("vote.ifneedbe")
+	case poll.VoteNo:
+		return loc.T("vote.no")
+	}
+	return ""
 }
 
 // formulaSigils are the characters that make a spreadsheet treat a cell
