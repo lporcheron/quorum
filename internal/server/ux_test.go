@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"html"
 	"io"
 	"net/http"
@@ -123,7 +124,9 @@ func TestDecisionMailSpeaksTheVotersLanguage(t *testing.T) {
 	subject := map[string]string{}
 	mailer.waitFor(t, func(msgs []mail.Message) bool {
 		for _, m := range msgs {
-			subject[m.To] = m.Subject
+			if len(m.Attachments) == 1 && m.Attachments[0].Filename == "invite.ics" {
+				subject[m.To] = m.Subject
+			}
 		}
 		return subject["elodie@example.com"] != "" && subject["bob@example.com"] != ""
 	})
@@ -132,5 +135,65 @@ func TestDecisionMailSpeaksTheVotersLanguage(t *testing.T) {
 	}
 	if !strings.Contains(subject["bob@example.com"], "it will be") {
 		t.Errorf("English voter got %q", subject["bob@example.com"])
+	}
+}
+
+// TestGuestGetsTheirEditLinkByEmail: a guest who leaves an address gets
+// the personal edit link by email, in their language — the page shows
+// it only once and device memory does not travel.
+func TestGuestGetsTheirEditLinkByEmail(t *testing.T) {
+	ts, mailer := newTestServer(t)
+	public := pollPath(createPoll(t, ts, nil))
+	_, page := cGet(t, jarClient(t), ts.URL+public)
+	ids := optionIDs(t, page)
+
+	resp, _ := cPost(t, jarClient(t), ts.URL+public+"/participants", url.Values{
+		"name": {"Erin"}, "email": {"erin@example.com"}, "vote_" + ids[0]: {"yes"},
+	})
+	editPath := resp.Request.URL.Path
+	if !strings.Contains(editPath, "/p/") {
+		t.Fatalf("landed on %s, want the personal edit page", editPath)
+	}
+	to, body := mailer.last(t)
+	if to != "erin@example.com" || !strings.Contains(body, "Keep this email") {
+		t.Errorf("edit-link mail to %q:\n%s", to, body)
+	}
+	var link string
+	for _, m := range mailer.msgs {
+		if m.To == "erin@example.com" {
+			link = m.HTML
+		}
+	}
+	if !strings.Contains(link, editPath) {
+		t.Errorf("edit-link mail does not carry %s", editPath)
+	}
+
+	// One address gets a handful of these an hour, however many ballots
+	// carry it: the address is not verified.
+	sent := func() int {
+		mailer.mu.Lock()
+		defer mailer.mu.Unlock()
+		n := 0
+		for _, m := range mailer.msgs {
+			if m.To == "victim@example.com" {
+				n++
+			}
+		}
+		return n
+	}
+	for i := range 8 {
+		cPost(t, jarClient(t), ts.URL+public+"/participants", url.Values{
+			"name": {fmt.Sprintf("Spam %d", i)}, "email": {"victim@example.com"}, "vote_" + ids[0]: {"yes"},
+		})
+	}
+	if n := sent(); n != 5 {
+		t.Errorf("one address got %d edit-link emails, want 5", n)
+	}
+
+	// No address, no mail.
+	before := mailer.count()
+	cPost(t, jarClient(t), ts.URL+public+"/participants", url.Values{"name": {"Finn"}, "vote_" + ids[0]: {"no"}})
+	if mailer.count() != before {
+		t.Errorf("a guest without an email got mail")
 	}
 }

@@ -100,7 +100,34 @@ func (h *Handler) CreateParticipant(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.notify.VoteCast(r.Context(), p, pa.Name)
+	h.mailEditLink(r, p, pa, editToken)
 	redirect(w, r, "/polls/"+p.PublicID+"/p/"+editToken+"?joined=1")
+}
+
+// mailEditLink sends a guest who left an address their personal edit
+// link: the page shows it once, and device memory does not follow them
+// to another phone or browser. The vote is already saved, so a failed
+// send is only logged.
+//
+// The address is unverified and the poll title is the creator's text,
+// so each address gets a few such emails an hour at most: otherwise a
+// script voting with strangers' addresses would turn the instance into
+// a mail relay. Past the budget the vote still goes through, silently
+// without the email.
+func (h *Handler) mailEditLink(r *http.Request, p poll.Poll, pa poll.Participant, editToken string) {
+	if pa.Email == "" || !h.mailer.Enabled() || !h.limitEditLinkTo.Allow(pa.Email) {
+		return
+	}
+	loc := h.locale(r)
+	link := h.baseURL + "/polls/" + p.PublicID + "/p/" + editToken
+	data := map[string]any{"Title": p.Title}
+	err := h.sendMail(r.Context(), pa.Email,
+		loc.TD("email.edit_link.subject", data), loc.TD("email.edit_link.body", data),
+		loc.T("email.edit_link.cta"), link,
+	)
+	if err != nil {
+		h.log.ErrorContext(r.Context(), "send edit link", "error", err)
+	}
 }
 
 // editContext resolves the poll and participant behind a personal link.

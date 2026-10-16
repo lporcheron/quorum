@@ -622,6 +622,15 @@ other = "Ce sondage n'a pas de date arrêtée."
 [error.not_pausable]
 other = "Ce sondage est déjà tranché : un sondage finalisé ou annulé ne peut être ni mis en pause ni relancé."
 
+[email.edit_link.subject]
+other = "Votre vote sur « {{.Title}} »"
+
+[email.edit_link.body]
+other = "Vous avez voté sur « {{.Title}} ». Gardez cet email : le bouton ci-dessous vous permet de modifier votre vote à tout moment. Toute personne qui a ce lien peut le modifier, ne le transférez pas."
+
+[email.edit_link.cta]
+other = "Modifier mon vote"
+
 [email.cta_open]
 other = "Ouvrir le sondage"
 
@@ -774,7 +783,7 @@ other = "Il sera rangé dans {{.Space}}."
 other = "Revenir au sondage"
 
 [vote.email_hint]
-other = "Laissez votre email pour recevoir la date retenue dans votre agenda."
+other = "Laissez votre email pour recevoir un lien de modification de votre vote, puis la date retenue dans votre agenda."
 
 [vote.remembered]
 other = "Vous avez déjà voté sur ce sondage depuis cet appareil."

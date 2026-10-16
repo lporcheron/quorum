@@ -79,9 +79,12 @@ type Handler struct {
 	limitEmail  *ratelimit.Limiter
 	// Budgets keyed by something other than the IP: magic links per
 	// recipient address (an IP limit alone lets a botnet bomb one
-	// inbox), and invitation emails per inviting account.
-	limitEmailTo *ratelimit.Limiter
-	limitInvite  *ratelimit.Limiter
+	// inbox), guest edit links per recipient address (anyone can type
+	// any address on a ballot), and invitation emails per inviting
+	// account.
+	limitEmailTo    *ratelimit.Limiter
+	limitEditLinkTo *ratelimit.Limiter
+	limitInvite     *ratelimit.Limiter
 }
 
 // New wires a Handler.
@@ -100,8 +103,9 @@ func New(d Deps) *Handler {
 		limitVote:   ratelimit.New(120, time.Hour, nil),
 		limitEmail:  ratelimit.New(5, time.Hour, nil),
 
-		limitEmailTo: ratelimit.New(5, time.Hour, nil),
-		limitInvite:  ratelimit.New(30, time.Hour, nil),
+		limitEmailTo:    ratelimit.New(5, time.Hour, nil),
+		limitEditLinkTo: ratelimit.New(5, time.Hour, nil),
+		limitInvite:     ratelimit.New(30, time.Hour, nil),
 	}
 }
 
@@ -146,8 +150,8 @@ func (h *Handler) allow(w http.ResponseWriter, r *http.Request, l *ratelimit.Lim
 }
 
 // sendMail sends one synchronous email with the shared HTML shell.
-// Only capability-carrying mail (magic links, invitations) goes
-// through here; notifications ride the job queue.
+// Only capability-carrying mail (magic links, invitations, guest edit
+// links) goes through here; notifications ride the job queue.
 func (h *Handler) sendMail(ctx context.Context, to, subject, body, ctaLabel, ctaURL string) error {
 	html, err := templates.RenderEmail(ctx, subject, body, ctaLabel, ctaURL)
 	if err != nil {

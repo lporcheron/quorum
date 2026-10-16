@@ -622,6 +622,15 @@ other = "This poll has no finalized date."
 [error.not_pausable]
 other = "This poll is already decided. A finalized or cancelled poll cannot be paused or resumed."
 
+[email.edit_link.subject]
+other = "Your vote on “{{.Title}}”"
+
+[email.edit_link.body]
+other = "You voted on “{{.Title}}”. Keep this email: the button below lets you change your vote at any time. Anyone with this link can change it, so do not forward it."
+
+[email.edit_link.cta]
+other = "Change my vote"
+
 [email.cta_open]
 other = "Open the poll"
 
@@ -774,7 +783,7 @@ other = "It goes into {{.Space}}."
 other = "Back to the poll"
 
 [vote.email_hint]
-other = "Leave your email to get the chosen date in your calendar."
+other = "Leave your email to get a link to change your vote, then the chosen date in your calendar."
 
 [vote.remembered]
 other = "You already voted on this poll from this device."
