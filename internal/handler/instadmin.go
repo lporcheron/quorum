@@ -59,6 +59,10 @@ func (h *Handler) ShowInstanceAdmin(w http.ResponseWriter, r *http.Request) {
 		GuestPollsOpen:    h.settings.GuestPollsOpen(r.Context()),
 		PendingJobs:       pending,
 		Saved:             r.URL.Query().Get("saved") == "1",
+		MailEnabled:       h.mailer.Enabled(),
+	}
+	for _, p := range h.providers {
+		props.Providers = append(props.Providers, p.Label)
 	}
 	for _, u := range users {
 		created := u.CreatedAt

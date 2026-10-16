@@ -33,6 +33,10 @@ type InstanceAdminProps struct {
 	PendingJobs       int64
 	DeadJobs          []DeadJob
 	Saved             bool
+	// What the environment configured, read-only here: the first thing
+	// to check when emails go missing or nobody can sign in.
+	MailEnabled bool
+	Providers   []string // labels of the configured identity providers
 }
 
 templ InstanceAdminPage(p InstanceAdminProps) {
@@ -41,6 +45,38 @@ templ InstanceAdminPage(p InstanceAdminProps) {
 		if p.Saved {
 			<p role="status" class="notice mt-4">{ p.Loc.T("admin.saved") }</p>
 		}
+
+		<section class="panel mt-6">
+			<h2 class="panel-title">{ p.Loc.T("instadmin.status_heading") }</h2>
+			<dl class="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+				<dt class="lbl mb-0">{ p.Loc.T("instadmin.status_email") }</dt>
+				<dd>
+					if p.MailEnabled {
+						{ p.Loc.T("instadmin.status_email_on") }
+					} else {
+						{ p.Loc.T("instadmin.status_email_off") }
+					}
+				</dd>
+				<dt class="lbl mb-0">{ p.Loc.T("instadmin.status_signin") }</dt>
+				<dd>
+					for i, label := range p.Providers {
+						if i > 0 {
+							{ ", " }
+						}
+						{ label }
+					}
+					if p.MailEnabled {
+						if len(p.Providers) > 0 {
+							{ ", " }
+						}
+						{ p.Loc.T("instadmin.status_signin_email") }
+					}
+					if len(p.Providers) == 0 && !p.MailEnabled {
+						{ p.Loc.T("instadmin.status_signin_none") }
+					}
+				</dd>
+			</dl>
+		</section>
 
 		<section class="panel mt-6">
 			<h2 class="panel-title">{ p.Loc.T("instadmin.settings") }</h2>

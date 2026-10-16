@@ -756,6 +756,27 @@ other = "Settings"
 [instadmin.instance_name]
 other = "Instance name"
 
+[instadmin.status_heading]
+other = "Status"
+
+[instadmin.status_email]
+other = "Email"
+
+[instadmin.status_email_on]
+other = "On: invitations, sign-in links and notifications are sent."
+
+[instadmin.status_email_off]
+other = "Off: no SMTP server is configured, so nothing is emailed."
+
+[instadmin.status_signin]
+other = "Sign-in"
+
+[instadmin.status_signin_email]
+other = "email link"
+
+[instadmin.status_signin_none]
+other = "None configured: nobody can sign in."
+
 [instadmin.registrations_open]
 other = "Allow new accounts to sign up"
 

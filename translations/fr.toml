@@ -756,6 +756,27 @@ other = "Réglages"
 [instadmin.instance_name]
 other = "Nom de l'instance"
 
+[instadmin.status_heading]
+other = "État"
+
+[instadmin.status_email]
+other = "Email"
+
+[instadmin.status_email_on]
+other = "Activé : invitations, liens de connexion et notifications partent."
+
+[instadmin.status_email_off]
+other = "Désactivé : aucun serveur SMTP n'est configuré, rien n'est envoyé."
+
+[instadmin.status_signin]
+other = "Connexion"
+
+[instadmin.status_signin_email]
+other = "lien par email"
+
+[instadmin.status_signin_none]
+other = "Aucune méthode configurée : personne ne peut se connecter."
+
 [instadmin.registrations_open]
 other = "Autoriser la création de nouveaux comptes"
 
