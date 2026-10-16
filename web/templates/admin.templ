@@ -211,7 +211,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 					for _, c := range a.View.Comments {
 						<li class="border-l-2 border-ink/20 pl-3 text-sm">
 							<span class="font-semibold">{ c.AuthorName }</span>
-							<span class="ml-2 font-mono text-xs text-ink/70">{ Stamp(a.lang(), c.CreatedAt, a.Poll.TZ()) }</span>
+							<span class="ml-2 font-mono text-xs text-ink/70">{ Stamp(a.lang(), c.CreatedAt, grid.TZ) }</span>
 							<p class="mt-0.5 whitespace-pre-line">{ c.Body }</p>
 							<form method="post" action={ templ.URL(a.adminPath("/comments/" + itoa(c.ID) + "/delete")) }>
 								@csrfField()
