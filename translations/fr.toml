@@ -339,6 +339,9 @@ other = "Quelque chose a cassé de notre côté. Réessayez dans un instant."
 
 # ---- Auth ----
 
+[nav.skip]
+other = "Aller au contenu"
+
 [nav.login]
 other = "Se connecter"
 

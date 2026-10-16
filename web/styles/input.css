@@ -170,6 +170,19 @@
 		font-size: var(--text-sm);
 	}
 
+	.skip-link {
+		position: absolute;
+		left: --spacing(2);
+		top: -100px;
+		z-index: 20;
+		background: var(--color-ink);
+		color: var(--color-paper);
+		padding: --spacing(2) --spacing(3);
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+	.skip-link:focus { top: --spacing(2); }
+
 	.usermenu { position: relative; }
 	.usermenu-panel {
 		position: absolute;
