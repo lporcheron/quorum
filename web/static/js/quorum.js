@@ -81,6 +81,14 @@ var next=radios[(radios.indexOf(ev.target)+1)%radios.length];
 next.checked=true;
 next.focus();
 });
+on("keydown",(ev)=>{
+var step={ArrowUp:-1,ArrowDown:1}[ev.key];
+var seg=step&&ev.target.type==="radio"&&ev.target.closest("[data-seg]");
+if(!seg)return;
+ev.preventDefault();
+var segs=$$("[data-seg]",seg.form||document),to=segs[segs.indexOf(seg)+step];
+if(to)($("input:checked",to)||$("input",to)).focus();
+});
 on("change",(ev)=>{
 var f=ev.target.closest("form[data-autosubmit]");
 if(f)f.requestSubmit?f.requestSubmit():f.submit();

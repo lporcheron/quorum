@@ -105,6 +105,17 @@
 		next.focus();
 	});
 
+	// Up/Down move between options (left/right keep changing the vote,
+	// natively); focus lands on the option's answer, else its first state.
+	on("keydown", (ev) => {
+		var step = { ArrowUp: -1, ArrowDown: 1 }[ev.key];
+		var seg = step && ev.target.type === "radio" && ev.target.closest("[data-seg]");
+		if (!seg) return;
+		ev.preventDefault();
+		var segs = $$("[data-seg]", seg.form || document), to = segs[segs.indexOf(seg) + step];
+		if (to) ($("input:checked", to) || $("input", to)).focus();
+	});
+
 	// switchers apply on change (button kept for no-JS)
 
 	on("change", (ev) => {
