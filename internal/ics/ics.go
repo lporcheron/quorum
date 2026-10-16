@@ -83,14 +83,18 @@ func fillEvent(ev *ical.VEvent, p poll.Poll, o poll.Option, baseURL string, now 
 
 // Invite renders the METHOD:REQUEST object sent when a poll is
 // finalized.
-func Invite(p poll.Poll, o poll.Option, org Organizer, attendees []string, baseURL string, now time.Time) []byte {
+//
+// seq is the event's revision (poll.EventSequence when the decision was
+// made): it must grow with every message for the same UID, or calendars
+// ignore the newer one.
+func Invite(p poll.Poll, o poll.Option, seq int, org Organizer, attendees []string, baseURL string, now time.Time) []byte {
 	cal := ical.NewCalendar()
 	cal.SetProductId("-//Quorum//Quorum//EN")
 	cal.SetMethod(ical.MethodRequest)
 	ev := cal.AddEvent(uid(p, o, baseURL))
 	fillEvent(ev, p, o, baseURL, now)
 	ev.SetStatus(ical.ObjectStatusConfirmed)
-	ev.SetSequence(0)
+	ev.SetSequence(seq)
 	setOrganizer(ev, org)
 	for _, a := range attendees {
 		ev.AddAttendee(oneLine(a), ical.WithRSVP(false))
@@ -99,15 +103,16 @@ func Invite(p poll.Poll, o poll.Option, org Organizer, attendees []string, baseU
 }
 
 // Cancel renders the METHOD:CANCEL counterpart of a previously sent
-// invitation. The sequence bump tells clients this supersedes it.
-func Cancel(p poll.Poll, o poll.Option, org Organizer, attendees []string, baseURL string, now time.Time) []byte {
+// invitation. Its seq, higher than the invitation's, tells clients this
+// supersedes it.
+func Cancel(p poll.Poll, o poll.Option, seq int, org Organizer, attendees []string, baseURL string, now time.Time) []byte {
 	cal := ical.NewCalendar()
 	cal.SetProductId("-//Quorum//Quorum//EN")
 	cal.SetMethod(ical.MethodCancel)
 	ev := cal.AddEvent(uid(p, o, baseURL))
 	fillEvent(ev, p, o, baseURL, now)
 	ev.SetStatus(ical.ObjectStatusCancelled)
-	ev.SetSequence(1)
+	ev.SetSequence(seq)
 	setOrganizer(ev, org)
 	for _, a := range attendees {
 		ev.AddAttendee(oneLine(a))
@@ -133,9 +138,9 @@ func Feed(p poll.Poll, options []poll.Option, finalizedOptionID int64, baseURL s
 		case o.ID == finalizedOptionID:
 			ev := cal.AddEvent(uid(p, o, baseURL))
 			fillEvent(ev, p, o, baseURL, now)
+			ev.SetSequence(p.EventSequence)
 			if p.Status == poll.StatusCancelled {
 				ev.SetStatus(ical.ObjectStatusCancelled)
-				ev.SetSequence(1)
 			} else {
 				ev.SetStatus(ical.ObjectStatusConfirmed)
 			}

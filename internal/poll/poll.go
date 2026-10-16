@@ -91,6 +91,9 @@ type Poll struct {
 	RetentionDays int
 	// FinalizedOptionID is 0 until the organizer picks the date.
 	FinalizedOptionID int64
+	// EventSequence counts decisions, reopenings and cancellations: the
+	// iCalendar SEQUENCE of the messages sent for the latest one.
+	EventSequence int
 	// DeletesAt is when the purge may collect the poll.
 	DeletesAt time.Time
 
@@ -205,6 +208,7 @@ func pollFromRow(r sqlite.Poll) (Poll, error) {
 		SpaceID:           r.SpaceID.Int64,
 		RetentionDays:     retentionDays,
 		FinalizedOptionID: r.FinalizedOptionID.Int64,
+		EventSequence:     int(r.EventSequence),
 		DeletesAt:         deletesAt,
 		adminTokenHash:    r.AdminTokenHash,
 	}, nil

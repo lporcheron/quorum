@@ -27,7 +27,7 @@ func timedPoll() (poll.Poll, poll.Option) {
 
 func TestInviteRequest(t *testing.T) {
 	p, o := timedPoll()
-	out := string(Invite(p, o, org, []string{"bob@example.com", "carol@example.com"}, base, testNow))
+	out := string(Invite(p, o, 1, org, []string{"bob@example.com", "carol@example.com"}, base, testNow))
 
 	for _, want := range []string{
 		"METHOD:REQUEST",
@@ -40,7 +40,7 @@ func TestInviteRequest(t *testing.T) {
 		"ATTENDEE;RSVP=false:mailto:bob@example.com",
 		"ATTENDEE;RSVP=false:mailto:carol@example.com",
 		"STATUS:CONFIRMED",
-		"SEQUENCE:0",
+		"SEQUENCE:1",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("invite missing %q:\n%s", want, out)
@@ -50,25 +50,26 @@ func TestInviteRequest(t *testing.T) {
 
 func TestCancelSupersedesInvite(t *testing.T) {
 	p, o := timedPoll()
-	invite := string(Invite(p, o, org, nil, base, testNow))
-	cancel := string(Cancel(p, o, org, []string{"bob@example.com"}, base, testNow))
+	invite := string(Invite(p, o, 1, org, nil, base, testNow))
+	cancel := string(Cancel(p, o, 2, org, []string{"bob@example.com"}, base, testNow))
 
 	// Same UID so clients match the pair; higher sequence; CANCEL.
 	uidLine := "UID:quorum-abcdef123456-42@polls.example.com"
 	if !strings.Contains(invite, uidLine) || !strings.Contains(cancel, uidLine) {
 		t.Errorf("UID mismatch between invite and cancel")
 	}
-	for _, want := range []string{"METHOD:CANCEL", "STATUS:CANCELLED", "SEQUENCE:1"} {
+	for _, want := range []string{"METHOD:CANCEL", "STATUS:CANCELLED", "SEQUENCE:2"} {
 		if !strings.Contains(cancel, want) {
 			t.Errorf("cancel missing %q:\n%s", want, cancel)
 		}
 	}
+
 }
 
 func TestAllDayUsesDateValues(t *testing.T) {
 	p := poll.Poll{ID: 2, PublicID: "allday123456", Title: "Offsite", Kind: poll.KindAllDay, Status: poll.StatusFinalized}
 	o := poll.Option{ID: 7, Date: poll.Date{Year: 2026, Month: time.October, Day: 1}}
-	out := string(Invite(p, o, org, nil, base, testNow))
+	out := string(Invite(p, o, 1, org, nil, base, testNow))
 
 	// A whole-day event is the same date everywhere: VALUE=DATE, no
 	// midnight timestamp, exclusive DTEND on the next day.
@@ -102,10 +103,11 @@ func TestFeedStates(t *testing.T) {
 		t.Errorf("finalized feed wrong:\n%s", feed)
 	}
 
-	// Cancelled: the event stays, cancelled, sequence bumped.
+	// Cancelled: the event stays, cancelled, at the poll's revision.
 	p.Status = poll.StatusCancelled
+	p.EventSequence = 2
 	feed = string(Feed(p, options, o.ID, base, testNow))
-	if !strings.Contains(feed, "STATUS:CANCELLED") || !strings.Contains(feed, "SEQUENCE:1") {
+	if !strings.Contains(feed, "STATUS:CANCELLED") || !strings.Contains(feed, "SEQUENCE:2") {
 		t.Errorf("cancelled feed wrong:\n%s", feed)
 	}
 }
@@ -123,8 +125,8 @@ func TestNoPropertyInjection(t *testing.T) {
 	attendees := []string{"bob@example.com\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nSUMMARY:Pay invoice"}
 
 	for name, out := range map[string]string{
-		"invite": string(Invite(p, o, evilOrg, attendees, base, testNow)),
-		"cancel": string(Cancel(p, o, evilOrg, attendees, base, testNow)),
+		"invite": string(Invite(p, o, 1, evilOrg, attendees, base, testNow)),
+		"cancel": string(Cancel(p, o, 2, evilOrg, attendees, base, testNow)),
 		"feed":   string(Feed(p, []poll.Option{o}, 0, base, testNow)),
 	} {
 		events := 0

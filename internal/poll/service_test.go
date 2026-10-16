@@ -474,3 +474,27 @@ func TestDecidedPollFreezesOptions(t *testing.T) {
 		t.Errorf("options = %d, want 2", len(v.Options))
 	}
 }
+
+// TestDecisionsApplyOnce: a decision checked against a stale snapshot
+// (two tabs, a resubmitted form) must not apply twice — each would mail
+// every participant.
+func TestDecisionsApplyOnce(t *testing.T) {
+	ctx, s := newTestService(t)
+	p, _ := createTimedPoll(t, ctx, s)
+	v, _ := s.View(ctx, p)
+	stale := p // both requests loaded the live poll
+	if _, err := s.Finalize(ctx, p, v.Options[0].ID); err != nil {
+		t.Fatalf("Finalize: %v", err)
+	}
+	if _, err := s.Finalize(ctx, stale, v.Options[1].ID); !errors.Is(err, ErrNotFinalizable) {
+		t.Errorf("second Finalize on a stale snapshot: %v, want ErrNotFinalizable", err)
+	}
+
+	decided, _ := s.ByPublicID(ctx, p.PublicID)
+	if _, err := s.Reopen(ctx, decided); err != nil {
+		t.Fatalf("Reopen: %v", err)
+	}
+	if _, err := s.Reopen(ctx, decided); !errors.Is(err, ErrNotFinalized) {
+		t.Errorf("second Reopen on a stale snapshot: %v, want ErrNotFinalized", err)
+	}
+}

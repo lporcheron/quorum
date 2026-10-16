@@ -380,7 +380,7 @@ func Import(ctx context.Context, st *store.Store, dump io.Reader, opts Options) 
 				// FinalizePoll also sets the status; a cancelled poll then
 				// keeps its chosen option but reads as cancelled.
 				if chosen != 0 {
-					if err := q.FinalizePoll(ctx, sqlite.FinalizePollParams{
+					if _, err := q.FinalizePoll(ctx, sqlite.FinalizePollParams{
 						ID: p.ID, FinalizedOptionID: nullInt64(chosen), UpdatedAt: store.FormatTime(updated),
 					}); err != nil {
 						return err

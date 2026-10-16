@@ -31,9 +31,19 @@ WHERE id = @id;
 -- name: UpdatePollStatus :exec
 UPDATE polls SET status = @status, updated_at = @updated_at WHERE id = @id;
 
--- name: FinalizePoll :exec
-UPDATE polls SET status = 'finalized', finalized_option_id = @finalized_option_id, updated_at = @updated_at
-WHERE id = @id;
+-- name: FinalizePoll :execrows
+UPDATE polls SET status = 'finalized', finalized_option_id = @finalized_option_id,
+    event_sequence = event_sequence + 1, updated_at = @updated_at
+WHERE id = @id AND status IN ('live', 'paused');
+
+-- name: ReopenPoll :execrows
+UPDATE polls SET status = 'live', finalized_option_id = NULL,
+    event_sequence = event_sequence + 1, updated_at = @updated_at
+WHERE id = @id AND status = 'finalized';
+
+-- name: CancelPollEvent :execrows
+UPDATE polls SET status = 'cancelled', event_sequence = event_sequence + 1, updated_at = @updated_at
+WHERE id = @id AND status = 'finalized';
 
 -- name: UpdatePollAdminTokenHash :exec
 UPDATE polls SET admin_token_hash = @admin_token_hash, updated_at = @updated_at WHERE id = @id;

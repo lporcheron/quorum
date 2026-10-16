@@ -1,6 +1,7 @@
 // Package notify composes and dispatches notification email through
 // the job queue: new vote, new comment, finalized event (with its
-// calendar invitation), cancellation, and the expiry reminder.
+// calendar invitation), cancellation, withdrawn date on reopening, and
+// the expiry reminder.
 //
 // Capability-carrying email (magic links, invitations) is NOT sent
 // from here: their tokens are only ever hashed at rest, so they go out
@@ -77,6 +78,41 @@ type eventPayload struct {
 	To        string `json:"to"`
 	Cancelled bool   `json:"cancelled"`
 	Locale    string `json:"locale"`
+	// Reopened withdraws OptionID, the date chosen before the organizer
+	// reopened voting (the poll no longer points at it).
+	Reopened bool  `json:"reopened,omitempty"`
+	OptionID int64 `json:"option_id,omitempty"`
+	// Withdrawn describes that option as it was: the organizer may
+	// delete it from the reopened poll before this message goes out,
+	// and its cancellation must still reach the calendars.
+	Withdrawn *optionSnapshot `json:"withdrawn,omitempty"`
+	// Sequence is the poll's EventSequence right after the change this
+	// message reports; fixed at enqueue time so that retries and queue
+	// order cannot let an older message outrank a newer one.
+	Sequence int `json:"sequence,omitempty"`
+}
+
+// optionSnapshot is a poll option frozen into a job payload.
+type optionSnapshot struct {
+	StartsAt string `json:"starts_at,omitempty"` // RFC 3339, UTC
+	Minutes  int    `json:"minutes,omitempty"`
+	Date     string `json:"date,omitempty"` // all-day, YYYY-MM-DD
+}
+
+func snapshotOf(o poll.Option) *optionSnapshot {
+	if o.AllDay() {
+		return &optionSnapshot{Date: o.Date.String()}
+	}
+	return &optionSnapshot{StartsAt: o.StartsAt.UTC().Format(time.RFC3339), Minutes: int(o.Duration / time.Minute)}
+}
+
+func (s optionSnapshot) option(id int64) (poll.Option, error) {
+	if s.Date != "" {
+		d, err := poll.ParseDate(s.Date)
+		return poll.Option{ID: id, Date: d}, err
+	}
+	t, err := time.Parse(time.RFC3339, s.StartsAt)
+	return poll.Option{ID: id, StartsAt: t, Duration: time.Duration(s.Minutes) * time.Minute}, err
 }
 
 // skippable reports whether notifications for this poll can go out at
@@ -105,13 +141,36 @@ func (n *Notifier) CommentPosted(ctx context.Context, p poll.Poll, actor string)
 // participant who left an email, plus the organizer — one job per
 // recipient so a bouncing address only retries its own mail.
 func (n *Notifier) EventDecision(ctx context.Context, p poll.Poll, cancelled bool) {
+	n.fanOut(ctx, p, eventPayload{PollID: p.PublicID, Cancelled: cancelled, Sequence: p.EventSequence})
+}
+
+// EventReopened withdraws the date that had been chosen: everyone who
+// got its invitation receives a cancellation for it. A zero option
+// (already deleted) has nothing left to withdraw.
+func (n *Notifier) EventReopened(ctx context.Context, p poll.Poll, withdrawn poll.Option) {
+	if withdrawn.ID == 0 {
+		return
+	}
+	n.fanOut(ctx, p, eventPayload{
+		PollID: p.PublicID, Reopened: true, OptionID: withdrawn.ID,
+		Withdrawn: snapshotOf(withdrawn), Sequence: p.EventSequence,
+	})
+}
+
+// fanOut enqueues one copy of base per recipient, each in its locale.
+func (n *Notifier) fanOut(ctx context.Context, p poll.Poll, base eventPayload) {
 	if !n.mailer.Enabled() {
 		return
+	}
+	to := func(addr, locale string) eventPayload {
+		pl := base
+		pl.To, pl.Locale = addr, locale
+		return pl
 	}
 	locale := "en"
 	if organizer, err := n.organizer(ctx, p); err == nil {
 		locale = organizer.Locale
-		n.enqueue(ctx, typeEvent, eventPayload{PollID: p.PublicID, To: organizer.Email, Cancelled: cancelled, Locale: locale})
+		n.enqueue(ctx, typeEvent, to(organizer.Email, locale))
 	}
 	v, err := n.polls.View(ctx, p)
 	if err != nil {
@@ -126,7 +185,7 @@ func (n *Notifier) EventDecision(ctx context.Context, p poll.Poll, cancelled boo
 			if pa.Locale != "" {
 				lang = pa.Locale
 			}
-			n.enqueue(ctx, typeEvent, eventPayload{PollID: p.PublicID, To: pa.Email, Cancelled: cancelled, Locale: lang})
+			n.enqueue(ctx, typeEvent, to(pa.Email, lang))
 		}
 	}
 }
@@ -225,7 +284,17 @@ func (n *Notifier) handleEvent(ctx context.Context, raw []byte) error {
 	if err != nil || !ok {
 		return err
 	}
-	option, err := n.polls.FinalizedOption(ctx, p)
+	var option poll.Option
+	switch {
+	case payload.Reopened && p.Status == poll.StatusFinalized && p.FinalizedOptionID == payload.OptionID:
+		return nil // the same date was picked again since: nothing to withdraw
+	case payload.Reopened && payload.Withdrawn != nil:
+		option, err = payload.Withdrawn.option(payload.OptionID)
+	case payload.Reopened: // queued before snapshots existed
+		option, err = n.polls.OptionByID(ctx, p, payload.OptionID)
+	default:
+		option, err = n.polls.FinalizedOption(ctx, p)
+	}
 	if errors.Is(err, poll.ErrNotFinalized) || errors.Is(err, poll.ErrNotFound) {
 		return nil // decision was undone or the option vanished
 	}
@@ -250,16 +319,21 @@ func (n *Notifier) handleEvent(ctx context.Context, raw []byte) error {
 	}
 	var subject, body string
 	attachment := mail.Attachment{Filename: "invite.ics", ContentType: "text/calendar; charset=utf-8; method=REQUEST"}
-	if payload.Cancelled {
-		subject = loc.TD("email.cancelled.subject", data)
-		body = loc.TD("email.cancelled.body", data)
+	if payload.Cancelled || payload.Reopened {
+		if payload.Reopened {
+			subject = loc.TD("email.reopened.subject", data)
+			body = loc.TD("email.reopened.body", data)
+		} else {
+			subject = loc.TD("email.cancelled.subject", data)
+			body = loc.TD("email.cancelled.body", data)
+		}
 		attachment.Filename = "cancel.ics"
 		attachment.ContentType = "text/calendar; charset=utf-8; method=CANCEL"
-		attachment.Content = ics.Cancel(p, option, org, attendees, n.baseURL, n.now())
+		attachment.Content = ics.Cancel(p, option, payload.Sequence, org, attendees, n.baseURL, n.now())
 	} else {
 		subject = loc.TD("email.finalized.subject", data)
 		body = loc.TD("email.finalized.body", data)
-		attachment.Content = ics.Invite(p, option, org, attendees, n.baseURL, n.now())
+		attachment.Content = ics.Invite(p, option, payload.Sequence, org, attendees, n.baseURL, n.now())
 	}
 
 	html, err := templates.RenderEmail(ctx, subject, body, loc.T("email.cta_open"), n.baseURL+"/polls/"+p.PublicID)

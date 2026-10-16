@@ -83,6 +83,7 @@ type Poll struct {
 	RetentionDays     sql.NullInt64
 	ReminderSentAt    sql.NullString
 	NotifyOrganizer   int64
+	EventSequence     int64
 }
 
 type PollOption struct {

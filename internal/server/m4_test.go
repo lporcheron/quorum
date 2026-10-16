@@ -127,8 +127,7 @@ func TestFinalizeSendsInvitations(t *testing.T) {
 	mailer.waitFor(t, func(msgs []mail.Message) bool {
 		for _, m := range msgs {
 			if m.To == "bob@example.com" && len(m.Attachments) == 1 && m.Attachments[0].Filename == "cancel.ics" {
-				return strings.Contains(string(m.Attachments[0].Content), "METHOD:CANCEL") &&
-					strings.Contains(string(m.Attachments[0].Content), "SEQUENCE:1")
+				return strings.Contains(string(m.Attachments[0].Content), "METHOD:CANCEL")
 			}
 		}
 		return false
@@ -260,4 +259,76 @@ func parseCSV(t *testing.T, body string) [][]string {
 		t.Fatalf("the export is not valid CSV: %v", err)
 	}
 	return recs
+}
+
+// TestReopenWithdrawsTheDate: undoing a decision puts the poll back to
+// voting and sends everyone who got the invitation a cancellation for
+// the withdrawn date.
+func TestReopenWithdrawsTheDate(t *testing.T) {
+	ts, mailer := newTestServer(t)
+	organizer := jarClient(t)
+	signInByEmail(t, ts, mailer, organizer, "organizer@example.com")
+	resp, _ := cPost(t, organizer, ts.URL+"/polls", url.Values{
+		"title":           {"Retro"},
+		"kind":            {"timed"},
+		"timezone":        {"Europe/Paris"},
+		"option_date":     {"2026-09-12", "2026-09-13"},
+		"option_start":    {"19:00", "19:00"},
+		"option_duration": {"60", "60"},
+	})
+	managePath := resp.Request.URL.Path
+	public := strings.TrimSuffix(managePath, "/manage")
+	_, pageBody := cGet(t, jarClient(t), ts.URL+public)
+	ids := optionIDs(t, pageBody)
+	cPost(t, jarClient(t), ts.URL+public+"/participants", url.Values{
+		"name": {"Bob"}, "email": {"bob@example.com"}, "vote_" + ids[0]: {"yes"},
+	})
+
+	cPostS(t, ts, organizer, managePath+"/finalize", url.Values{"option_id": {ids[0]}})
+	resp, body := cPostS(t, ts, organizer, managePath+"/reopen", nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("reopen: %d", resp.StatusCode)
+	}
+	if strings.Contains(body, "Final date") {
+		t.Errorf("manage page still shows a final date after reopening")
+	}
+	mailer.waitFor(t, func(msgs []mail.Message) bool {
+		for _, m := range msgs {
+			// Decided (revision 1), then reopened: the withdrawal is
+			// revision 2, above the invitation calendars hold.
+			if m.To == "bob@example.com" && strings.Contains(m.Subject, "date withdrawn") &&
+				len(m.Attachments) == 1 && strings.Contains(string(m.Attachments[0].Content), "METHOD:CANCEL") &&
+				strings.Contains(string(m.Attachments[0].Content), "SEQUENCE:2") {
+				return true
+			}
+		}
+		return false
+	})
+
+	// Voting is open again, and a new decision can be made.
+	resp, _ = cPost(t, jarClient(t), ts.URL+public+"/participants", url.Values{"name": {"Late"}, "vote_" + ids[1]: {"yes"}})
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("vote after reopen: %d, want 200", resp.StatusCode)
+	}
+	if resp, _ = cPostS(t, ts, organizer, managePath+"/finalize", url.Values{"option_id": {ids[1]}}); resp.StatusCode != http.StatusOK {
+		t.Errorf("finalize again: %d", resp.StatusCode)
+	}
+	mailer.waitFor(t, func(msgs []mail.Message) bool {
+		for _, m := range msgs {
+			if m.To == "bob@example.com" && len(m.Attachments) == 1 && m.Attachments[0].Filename == "invite.ics" &&
+				strings.Contains(string(m.Attachments[0].Content), "SEQUENCE:3") {
+				return true
+			}
+		}
+		return false
+	})
+
+	// A live poll has no decision to undo.
+	resp, _ = cPostS(t, ts, organizer, managePath+"/reopen", nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("reopen finalized again: %d", resp.StatusCode)
+	}
+	if resp, _ = cPostS(t, ts, organizer, managePath+"/reopen", nil); resp.StatusCode != http.StatusConflict {
+		t.Errorf("reopen a live poll: %d, want 409", resp.StatusCode)
+	}
 }

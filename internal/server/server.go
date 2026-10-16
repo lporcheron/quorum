@@ -91,6 +91,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/claim", s.h.ClaimPoll)
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/finalize", s.h.FinalizePoll)
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/cancel", s.h.CancelEvent)
+	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/reopen", s.h.ReopenPoll)
 	mux.HandleFunc("GET /polls/{pollID}/admin/{adminToken}/export.csv", s.h.ExportCSV)
 
 	// Session-authorized mirror of the organizer routes, for claimed
@@ -106,6 +107,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /polls/{pollID}/manage/delete", s.h.CSRF(s.h.DeletePoll))
 	mux.HandleFunc("POST /polls/{pollID}/manage/finalize", s.h.CSRF(s.h.FinalizePoll))
 	mux.HandleFunc("POST /polls/{pollID}/manage/cancel", s.h.CSRF(s.h.CancelEvent))
+	mux.HandleFunc("POST /polls/{pollID}/manage/reopen", s.h.CSRF(s.h.ReopenPoll))
 	mux.HandleFunc("GET /polls/{pollID}/manage/export.csv", s.h.ExportCSV)
 
 	// Spaces.

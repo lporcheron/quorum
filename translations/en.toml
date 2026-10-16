@@ -577,11 +577,20 @@ other = "Close the poll on this date? Every participant with an email receives t
 [admin.finalized_banner]
 other = "Final date:"
 
+[admin.reopen]
+other = "Reopen voting"
+
+[admin.confirm_reopen]
+other = "Reopen voting? The date is withdrawn and everyone who got the invitation receives a cancellation."
+
+[admin.confirm_reopen_nomail]
+other = "Reopen voting? The date is withdrawn and the poll accepts votes again."
+
 [admin.cancel_event]
 other = "Cancel the event"
 
 [admin.cancel_help]
-other = "Participants receive a cancellation; the calendar entry is withdrawn."
+other = "Reopen voting to pick another date. Cancel the event to call it off: participants receive a cancellation and the calendar entry is withdrawn."
 
 [admin.export_csv]
 other = "Export results (CSV)"
@@ -602,13 +611,13 @@ other = "Add to calendar (.ics)"
 other = "This poll is already decided."
 
 [error.options_locked]
-other = "This poll is decided, so its dates can no longer change."
+other = "This poll is decided. Reopen voting to change its dates."
 
 [error.not_finalized]
 other = "This poll has no finalized date."
 
 [error.not_pausable]
-other = "This poll is already decided. A finalized or cancelled poll cannot be paused or reopened."
+other = "This poll is already decided. A finalized or cancelled poll cannot be paused or resumed."
 
 [email.cta_open]
 other = "Open the poll"
@@ -633,6 +642,12 @@ other = "{{.Title}} — it will be {{.Date}}"
 
 [email.finalized.body]
 other = "The poll “{{.Title}}” is decided: {{.Date}}.\n\nThe invitation is attached — add it to your calendar."
+
+[email.reopened.subject]
+other = "{{.Title}} — date withdrawn"
+
+[email.reopened.body]
+other = "The organizer withdrew {{.Date}} for “{{.Title}}” and reopened voting.\n\nThe attached file removes it from your calendar. Open the poll to update your availability."
 
 [email.cancelled.subject]
 other = "{{.Title}} — cancelled"

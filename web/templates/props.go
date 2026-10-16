@@ -228,6 +228,13 @@ func (a AdminProps) finalizeConfirm() string {
 	return a.Loc.T("admin.finalize_confirm_nomail")
 }
 
+func (a AdminProps) reopenConfirm() string {
+	if a.MailEnabled {
+		return a.Loc.T("admin.confirm_reopen")
+	}
+	return a.Loc.T("admin.confirm_reopen_nomail")
+}
+
 func (a AdminProps) lang() string { return a.Loc.Lang }
 
 func (a AdminProps) adminPath(suffix string) string {

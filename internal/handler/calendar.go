@@ -55,6 +55,25 @@ func (h *Handler) CancelEvent(w http.ResponseWriter, r *http.Request) {
 	redirect(w, r, base)
 }
 
+// ReopenPoll undoes the decision and withdraws the chosen date from
+// everyone it was sent to.
+func (h *Handler) ReopenPoll(w http.ResponseWriter, r *http.Request) {
+	p, base, ok := h.adminContext(w, r)
+	if !ok {
+		return
+	}
+	withdrawn, err := h.polls.Reopen(r.Context(), p)
+	if err != nil {
+		h.domainError(w, r, err)
+		return
+	}
+	fresh, err := h.polls.ByPublicID(r.Context(), p.PublicID)
+	if err == nil {
+		h.notify.EventReopened(r.Context(), fresh, withdrawn)
+	}
+	redirect(w, r, base)
+}
+
 // CalendarFeed serves the per-poll .ics subscription: tentative
 // options while voting, the decided event afterwards.
 func (h *Handler) CalendarFeed(w http.ResponseWriter, r *http.Request) {

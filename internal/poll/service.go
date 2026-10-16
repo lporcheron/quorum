@@ -570,19 +570,61 @@ func (s *Service) Finalize(ctx context.Context, p Poll, optionID int64) (Option,
 	if p.Status != StatusLive && p.Status != StatusPaused {
 		return Option{}, ErrNotFinalizable
 	}
+	o, err := s.OptionByID(ctx, p, optionID)
+	if err != nil {
+		return Option{}, err
+	}
+	// The status test sits in the UPDATE itself: two concurrent submits
+	// both saw a live poll, only one may decide (and mail everyone).
+	n, err := s.store.FinalizePoll(ctx, sqlite.FinalizePollParams{
+		ID:                p.ID,
+		FinalizedOptionID: nullInt64(optionID),
+		UpdatedAt:         store.FormatTime(s.now()),
+	})
+	if err != nil {
+		return Option{}, fmt.Errorf("finalize poll: %w", err)
+	}
+	if n == 0 {
+		return Option{}, ErrNotFinalizable
+	}
+	return o, nil
+}
+
+// Reopen undoes a decision: the poll goes back to live voting with no
+// chosen option. It returns the option that had been chosen, so the
+// caller can withdraw the invitation sent for it (zero if that option
+// is gone).
+func (s *Service) Reopen(ctx context.Context, p Poll) (Option, error) {
+	if p.Status != StatusFinalized {
+		return Option{}, ErrNotFinalized
+	}
+	chosen, err := s.FinalizedOption(ctx, p)
+	if err != nil && !errors.Is(err, ErrNotFound) {
+		return Option{}, err
+	}
+	// Guarded in the UPDATE: of two concurrent reopens only one goes
+	// through, so the withdrawal is mailed once.
+	n, err := s.store.ReopenPoll(ctx, sqlite.ReopenPollParams{
+		ID:        p.ID,
+		UpdatedAt: store.FormatTime(s.now()),
+	})
+	if err != nil {
+		return Option{}, fmt.Errorf("reopen poll: %w", err)
+	}
+	if n == 0 {
+		return Option{}, ErrNotFinalized
+	}
+	return chosen, nil
+}
+
+// OptionByID loads one option of the poll.
+func (s *Service) OptionByID(ctx context.Context, p Poll, optionID int64) (Option, error) {
 	row, err := s.store.GetPollOption(ctx, sqlite.GetPollOptionParams{ID: optionID, PollID: p.ID})
 	if errors.Is(err, sql.ErrNoRows) {
 		return Option{}, ErrNotFound
 	}
 	if err != nil {
 		return Option{}, fmt.Errorf("get option: %w", err)
-	}
-	if err := s.store.FinalizePoll(ctx, sqlite.FinalizePollParams{
-		ID:                p.ID,
-		FinalizedOptionID: nullInt64(optionID),
-		UpdatedAt:         store.FormatTime(s.now()),
-	}); err != nil {
-		return Option{}, fmt.Errorf("finalize poll: %w", err)
 	}
 	return optionFromRow(row)
 }
@@ -593,13 +635,15 @@ func (s *Service) CancelEvent(ctx context.Context, p Poll) error {
 	if p.Status != StatusFinalized {
 		return ErrNotFinalized
 	}
-	err := s.store.UpdatePollStatus(ctx, sqlite.UpdatePollStatusParams{
+	n, err := s.store.CancelPollEvent(ctx, sqlite.CancelPollEventParams{
 		ID:        p.ID,
-		Status:    string(StatusCancelled),
 		UpdatedAt: store.FormatTime(s.now()),
 	})
 	if err != nil {
 		return fmt.Errorf("cancel event: %w", err)
+	}
+	if n == 0 {
+		return ErrNotFinalized
 	}
 	return nil
 }

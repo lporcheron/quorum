@@ -10,6 +10,24 @@ import (
 	"database/sql"
 )
 
+const cancelPollEvent = `-- name: CancelPollEvent :execrows
+UPDATE polls SET status = 'cancelled', event_sequence = event_sequence + 1, updated_at = ?1
+WHERE id = ?2 AND status = 'finalized'
+`
+
+type CancelPollEventParams struct {
+	UpdatedAt string
+	ID        int64
+}
+
+func (q *Queries) CancelPollEvent(ctx context.Context, arg CancelPollEventParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, cancelPollEvent, arg.UpdatedAt, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const claimPoll = `-- name: ClaimPoll :execrows
 UPDATE polls SET created_by_user_id = ?1, space_id = ?2, updated_at = ?3
 WHERE id = ?4 AND created_by_user_id IS NULL
@@ -47,7 +65,7 @@ INSERT INTO polls (
     ?9, ?10, ?11, ?12, ?13,
     ?14, ?15, ?16, ?17, ?18
 )
-RETURNING id, public_id, space_id, created_by_user_id, admin_token_hash, title, description, location, video_url, kind, timezone, status, hide_participants, require_voter_email, allow_comments, finalized_option_id, deletes_at, created_at, updated_at, retention_days, reminder_sent_at, notify_organizer
+RETURNING id, public_id, space_id, created_by_user_id, admin_token_hash, title, description, location, video_url, kind, timezone, status, hide_participants, require_voter_email, allow_comments, finalized_option_id, deletes_at, created_at, updated_at, retention_days, reminder_sent_at, notify_organizer, event_sequence
 `
 
 type CreatePollParams struct {
@@ -116,6 +134,7 @@ func (q *Queries) CreatePoll(ctx context.Context, arg CreatePollParams) (Poll, e
 		&i.RetentionDays,
 		&i.ReminderSentAt,
 		&i.NotifyOrganizer,
+		&i.EventSequence,
 	)
 	return i, err
 }
@@ -143,9 +162,10 @@ func (q *Queries) ExtendPollRetention(ctx context.Context, arg ExtendPollRetenti
 	return err
 }
 
-const finalizePoll = `-- name: FinalizePoll :exec
-UPDATE polls SET status = 'finalized', finalized_option_id = ?1, updated_at = ?2
-WHERE id = ?3
+const finalizePoll = `-- name: FinalizePoll :execrows
+UPDATE polls SET status = 'finalized', finalized_option_id = ?1,
+    event_sequence = event_sequence + 1, updated_at = ?2
+WHERE id = ?3 AND status IN ('live', 'paused')
 `
 
 type FinalizePollParams struct {
@@ -154,13 +174,16 @@ type FinalizePollParams struct {
 	ID                int64
 }
 
-func (q *Queries) FinalizePoll(ctx context.Context, arg FinalizePollParams) error {
-	_, err := q.db.ExecContext(ctx, finalizePoll, arg.FinalizedOptionID, arg.UpdatedAt, arg.ID)
-	return err
+func (q *Queries) FinalizePoll(ctx context.Context, arg FinalizePollParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, finalizePoll, arg.FinalizedOptionID, arg.UpdatedAt, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const getPollByPublicID = `-- name: GetPollByPublicID :one
-SELECT id, public_id, space_id, created_by_user_id, admin_token_hash, title, description, location, video_url, kind, timezone, status, hide_participants, require_voter_email, allow_comments, finalized_option_id, deletes_at, created_at, updated_at, retention_days, reminder_sent_at, notify_organizer FROM polls WHERE public_id = ?1
+SELECT id, public_id, space_id, created_by_user_id, admin_token_hash, title, description, location, video_url, kind, timezone, status, hide_participants, require_voter_email, allow_comments, finalized_option_id, deletes_at, created_at, updated_at, retention_days, reminder_sent_at, notify_organizer, event_sequence FROM polls WHERE public_id = ?1
 `
 
 func (q *Queries) GetPollByPublicID(ctx context.Context, publicID string) (Poll, error) {
@@ -189,12 +212,13 @@ func (q *Queries) GetPollByPublicID(ctx context.Context, publicID string) (Poll,
 		&i.RetentionDays,
 		&i.ReminderSentAt,
 		&i.NotifyOrganizer,
+		&i.EventSequence,
 	)
 	return i, err
 }
 
 const listPollsByCreator = `-- name: ListPollsByCreator :many
-SELECT id, public_id, space_id, created_by_user_id, admin_token_hash, title, description, location, video_url, kind, timezone, status, hide_participants, require_voter_email, allow_comments, finalized_option_id, deletes_at, created_at, updated_at, retention_days, reminder_sent_at, notify_organizer FROM polls WHERE created_by_user_id = ?1 ORDER BY created_at DESC
+SELECT id, public_id, space_id, created_by_user_id, admin_token_hash, title, description, location, video_url, kind, timezone, status, hide_participants, require_voter_email, allow_comments, finalized_option_id, deletes_at, created_at, updated_at, retention_days, reminder_sent_at, notify_organizer, event_sequence FROM polls WHERE created_by_user_id = ?1 ORDER BY created_at DESC
 `
 
 func (q *Queries) ListPollsByCreator(ctx context.Context, userID sql.NullInt64) ([]Poll, error) {
@@ -229,6 +253,7 @@ func (q *Queries) ListPollsByCreator(ctx context.Context, userID sql.NullInt64) 
 			&i.RetentionDays,
 			&i.ReminderSentAt,
 			&i.NotifyOrganizer,
+			&i.EventSequence,
 		); err != nil {
 			return nil, err
 		}
@@ -244,7 +269,7 @@ func (q *Queries) ListPollsByCreator(ctx context.Context, userID sql.NullInt64) 
 }
 
 const listPollsVotedByUser = `-- name: ListPollsVotedByUser :many
-SELECT polls.id, polls.public_id, polls.space_id, polls.created_by_user_id, polls.admin_token_hash, polls.title, polls.description, polls.location, polls.video_url, polls.kind, polls.timezone, polls.status, polls.hide_participants, polls.require_voter_email, polls.allow_comments, polls.finalized_option_id, polls.deletes_at, polls.created_at, polls.updated_at, polls.retention_days, polls.reminder_sent_at, polls.notify_organizer FROM polls
+SELECT polls.id, polls.public_id, polls.space_id, polls.created_by_user_id, polls.admin_token_hash, polls.title, polls.description, polls.location, polls.video_url, polls.kind, polls.timezone, polls.status, polls.hide_participants, polls.require_voter_email, polls.allow_comments, polls.finalized_option_id, polls.deletes_at, polls.created_at, polls.updated_at, polls.retention_days, polls.reminder_sent_at, polls.notify_organizer, polls.event_sequence FROM polls
 JOIN participants ON participants.poll_id = polls.id
 WHERE participants.user_id = ?1
 ORDER BY polls.created_at DESC
@@ -282,6 +307,7 @@ func (q *Queries) ListPollsVotedByUser(ctx context.Context, userID sql.NullInt64
 			&i.RetentionDays,
 			&i.ReminderSentAt,
 			&i.NotifyOrganizer,
+			&i.EventSequence,
 		); err != nil {
 			return nil, err
 		}
@@ -294,6 +320,25 @@ func (q *Queries) ListPollsVotedByUser(ctx context.Context, userID sql.NullInt64
 		return nil, err
 	}
 	return items, nil
+}
+
+const reopenPoll = `-- name: ReopenPoll :execrows
+UPDATE polls SET status = 'live', finalized_option_id = NULL,
+    event_sequence = event_sequence + 1, updated_at = ?1
+WHERE id = ?2 AND status = 'finalized'
+`
+
+type ReopenPollParams struct {
+	UpdatedAt string
+	ID        int64
+}
+
+func (q *Queries) ReopenPoll(ctx context.Context, arg ReopenPollParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, reopenPoll, arg.UpdatedAt, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const updatePollAdminTokenHash = `-- name: UpdatePollAdminTokenHash :exec

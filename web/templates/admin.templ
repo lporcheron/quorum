@@ -35,11 +35,17 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 					<span class="font-semibold">{ a.Loc.T("admin.finalized_banner") }</span>
 					<span class="ml-1 font-mono">{ a.FinalizedLabel }</span>
 				</p>
-				<form method="post" action={ templ.URL(a.adminPath("/cancel")) } class="mt-2">
-					@csrfField()
-					<button class="btn btn-sm btn-danger" type="submit" data-confirm={ a.Loc.T("admin.confirm_cancel_event") }>{ a.Loc.T("admin.cancel_event") }</button>
-					<span class="ml-2 text-xs text-ink/60">{ a.Loc.T("admin.cancel_help") }</span>
-				</form>
+				<div class="mt-2 flex flex-wrap items-center gap-2">
+					<form method="post" action={ templ.URL(a.adminPath("/reopen")) }>
+						@csrfField()
+						<button class="btn btn-sm" type="submit" data-confirm={ a.reopenConfirm() }>{ a.Loc.T("admin.reopen") }</button>
+					</form>
+					<form method="post" action={ templ.URL(a.adminPath("/cancel")) }>
+						@csrfField()
+						<button class="btn btn-sm btn-danger" type="submit" data-confirm={ a.Loc.T("admin.confirm_cancel_event") }>{ a.Loc.T("admin.cancel_event") }</button>
+					</form>
+				</div>
+				<p class="mt-2 text-xs text-ink/60">{ a.Loc.T("admin.cancel_help") }</p>
 			</div>
 		}
 		if a.Poll.Status == poll.StatusCancelled {

@@ -577,11 +577,20 @@ other = "Arrêter le sondage sur cette date ? Chaque participant avec un email r
 [admin.finalized_banner]
 other = "Date retenue :"
 
+[admin.reopen]
+other = "Rouvrir le vote"
+
+[admin.confirm_reopen]
+other = "Rouvrir le vote ? La date est retirée et tous ceux qui ont reçu l'invitation reçoivent une annulation."
+
+[admin.confirm_reopen_nomail]
+other = "Rouvrir le vote ? La date est retirée et le sondage accepte à nouveau les votes."
+
 [admin.cancel_event]
 other = "Annuler l'événement"
 
 [admin.cancel_help]
-other = "Les participants reçoivent une annulation ; l'entrée de calendrier est retirée."
+other = "Rouvrez le vote pour choisir une autre date. Annulez l'événement pour l'abandonner : les participants reçoivent une annulation et l'entrée de calendrier est retirée."
 
 [admin.export_csv]
 other = "Exporter les résultats (CSV)"
@@ -602,13 +611,13 @@ other = "Ajouter au calendrier (.ics)"
 other = "Ce sondage est déjà tranché."
 
 [error.options_locked]
-other = "Ce sondage est décidé : ses dates ne peuvent plus changer."
+other = "Ce sondage est décidé. Rouvrez le vote pour changer ses dates."
 
 [error.not_finalized]
 other = "Ce sondage n'a pas de date arrêtée."
 
 [error.not_pausable]
-other = "Ce sondage est déjà tranché : un sondage finalisé ou annulé ne peut être ni mis en pause ni rouvert."
+other = "Ce sondage est déjà tranché : un sondage finalisé ou annulé ne peut être ni mis en pause ni relancé."
 
 [email.cta_open]
 other = "Ouvrir le sondage"
@@ -633,6 +642,12 @@ other = "{{.Title}} — ce sera le {{.Date}}"
 
 [email.finalized.body]
 other = "Le sondage « {{.Title}} » est tranché : {{.Date}}.\n\nL'invitation est en pièce jointe — ajoutez-la à votre calendrier."
+
+[email.reopened.subject]
+other = "{{.Title}} — date retirée"
+
+[email.reopened.body]
+other = "L'organisateur a retiré la date du {{.Date}} pour « {{.Title}} » et rouvert le vote.\n\nLe fichier joint la retire de votre calendrier. Ouvrez le sondage pour mettre à jour vos disponibilités."
 
 [email.cancelled.subject]
 other = "{{.Title}} — annulé"
