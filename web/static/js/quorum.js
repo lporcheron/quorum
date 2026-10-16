@@ -351,7 +351,6 @@ hidden("option_date",ds);hidden("option_start",s.start);hidden("option_duration"
 });
 });
 }
-var submitBtn=$('button[type="submit"]',form);
 function refresh(){
 var timed=mode()==="timed";
 if(tzRow)tzRow.hidden=!timed;
@@ -359,7 +358,6 @@ slotsRoot.hidden=!timed;
 renderCalendar();
 renderSlots();
 syncInputs();
-if(submitBtn)submitBtn.disabled=selectedDates().length===0;
 }
 $$("input[name=kind]",form).forEach((r)=>{r.addEventListener("change",refresh);});
 calRoot.hidden=false;
