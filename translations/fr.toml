@@ -454,13 +454,13 @@ other = "Ce sondage est rattaché à votre compte."
 # ---- Auth errors ----
 
 [error.registrations_closed]
-other = "Les inscriptions sont fermées sur cette instance."
+other = "Les inscriptions sont fermées sur cette instance. Demandez à son administrateur, ou à un admin d'espace, de vous inviter."
 
 [error.guest_polls_closed]
 other = "Sur cette instance, la création de sondage est réservée aux comptes. Connectez-vous puis recréez le sondage."
 
 [error.email_not_allowed]
-other = "Cette adresse email n'est pas autorisée sur cette instance."
+other = "Cette adresse email n'est pas autorisée sur cette instance. Utilisez une autre adresse, ou contactez son administrateur."
 
 [error.signup_provider]
 other = "Cette méthode de connexion ne permet pas de créer un compte. Utilisez une autre option sur la page de connexion."
@@ -475,7 +475,7 @@ other = "Ce lien de connexion est invalide ou expiré. Demandez-en un nouveau."
 other = "La tentative de connexion a échoué. Réessayez."
 
 [error.mail_disabled]
-other = "L'email est désactivé sur cette instance."
+other = "L'email est désactivé sur cette instance : impossible d'envoyer un lien de connexion. Utilisez une autre méthode de connexion."
 
 # ---- Spaces ----
 
@@ -594,7 +594,7 @@ other = "Gérer"
 other = "Cette personne est déjà membre de l'espace."
 
 [error.invalid_invitation]
-other = "Cette invitation est invalide, expirée ou déjà utilisée."
+other = "Cette invitation est invalide, expirée ou déjà utilisée. Demandez un nouveau lien à la personne qui vous a invité."
 
 [error.owner_immovable]
 other = "Le propriétaire ne peut être ni retiré ni rétrogradé. Transférez d'abord la propriété."
@@ -820,6 +820,9 @@ other = "Mois suivant"
 
 [create.lands_in]
 other = "Il sera rangé dans {{.Space}}."
+
+[error.back_login]
+other = "Retour à la connexion"
 
 [error.back_poll]
 other = "Revenir au sondage"

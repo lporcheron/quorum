@@ -268,8 +268,17 @@ type ErrorProps struct {
 	Loc     *i18n.Locale
 	User    *auth.User
 	Message string
-	// BackURL, when set, leads back to the poll the error came from.
-	BackURL string
+	// BackURL, when set, leads back to where the error came from: the
+	// poll by default, or what BackLabel (a message id) names.
+	BackURL   string
+	BackLabel string
+}
+
+func (p ErrorProps) backLabel() string {
+	if p.BackLabel != "" {
+		return p.Loc.T(p.BackLabel)
+	}
+	return p.Loc.T("error.back_poll")
 }
 
 func itoa(n int64) string { return fmt.Sprintf("%d", n) }

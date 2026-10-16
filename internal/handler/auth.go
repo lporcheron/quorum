@@ -64,7 +64,7 @@ func (h *Handler) OAuthStart(w http.ResponseWriter, r *http.Request) {
 	url, fs, err := p.Begin(r.Context())
 	if err != nil {
 		h.log.ErrorContext(r.Context(), "oauth begin", "provider", p.Key, "error", err)
-		h.renderError(w, r, http.StatusBadGateway, "error.oauth_failed")
+		h.renderSignInError(w, r, http.StatusBadGateway, "error.oauth_failed")
 		return
 	}
 	h.sessions.Put(r.Context(), sessFlowKey, fs.State+"|"+fs.Nonce+"|"+fs.Verifier)
@@ -83,14 +83,14 @@ func (h *Handler) OAuthCallback(w http.ResponseWriter, r *http.Request) {
 	dest := h.sessions.PopString(r.Context(), sessNextKey)
 	parts := strings.SplitN(flow, "|", 3)
 	if len(parts) != 3 || parts[0] == "" || r.URL.Query().Get("state") != parts[0] {
-		h.renderError(w, r, http.StatusBadRequest, "error.oauth_failed")
+		h.renderSignInError(w, r, http.StatusBadRequest, "error.oauth_failed")
 		return
 	}
 	fs := auth.FlowState{State: parts[0], Nonce: parts[1], Verifier: parts[2]}
 	login, err := p.Finish(r.Context(), r.URL.Query().Get("code"), fs)
 	if err != nil {
 		h.log.ErrorContext(r.Context(), "oauth finish", "provider", p.Key, "error", err)
-		h.renderError(w, r, http.StatusBadGateway, "error.oauth_failed")
+		h.renderSignInError(w, r, http.StatusBadGateway, "error.oauth_failed")
 		return
 	}
 	user, err := h.auth.Complete(r.Context(), login, h.defaults(r))
@@ -120,17 +120,17 @@ func (h *Handler) signIn(w http.ResponseWriter, r *http.Request, user auth.User,
 func (h *Handler) authError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, auth.ErrRegistrationsClosed):
-		h.renderError(w, r, http.StatusForbidden, "error.registrations_closed")
+		h.renderSignInError(w, r, http.StatusForbidden, "error.registrations_closed")
 	case errors.Is(err, auth.ErrEmailNotAllowed):
-		h.renderError(w, r, http.StatusForbidden, "error.email_not_allowed")
+		h.renderSignInError(w, r, http.StatusForbidden, "error.email_not_allowed")
 	case errors.Is(err, auth.ErrSignupProvider):
-		h.renderError(w, r, http.StatusForbidden, "error.signup_provider")
+		h.renderSignInError(w, r, http.StatusForbidden, "error.signup_provider")
 	case errors.Is(err, auth.ErrEmailUnverified):
-		h.renderError(w, r, http.StatusForbidden, "error.email_unverified")
+		h.renderSignInError(w, r, http.StatusForbidden, "error.email_unverified")
 	case errors.Is(err, auth.ErrInvalidToken):
-		h.renderError(w, r, http.StatusForbidden, "error.invalid_login_token")
+		h.renderSignInError(w, r, http.StatusForbidden, "error.invalid_login_token")
 	case errors.Is(err, mail.ErrDisabled):
-		h.renderError(w, r, http.StatusConflict, "error.mail_disabled")
+		h.renderSignInError(w, r, http.StatusConflict, "error.mail_disabled")
 	default:
 		h.log.ErrorContext(r.Context(), "auth error", "error", err, "path", RedactPath(r.URL.Path))
 		h.renderError(w, r, http.StatusInternalServerError, "error.internal")
@@ -144,7 +144,7 @@ func (h *Handler) RequestMagicLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !h.mailer.Enabled() {
-		h.renderError(w, r, http.StatusConflict, "error.mail_disabled")
+		h.renderSignInError(w, r, http.StatusConflict, "error.mail_disabled")
 		return
 	}
 	if !h.parseForm(w, r) {

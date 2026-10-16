@@ -454,13 +454,13 @@ other = "This poll is attached to your account."
 # ---- Auth errors ----
 
 [error.registrations_closed]
-other = "Registrations are closed on this instance."
+other = "Registrations are closed on this instance. Ask its administrator, or a space admin, to invite you."
 
 [error.guest_polls_closed]
 other = "This instance keeps poll creation for account holders. Sign in and create the poll again."
 
 [error.email_not_allowed]
-other = "This email address is not allowed on this instance."
+other = "This email address is not allowed on this instance. Use another address, or ask its administrator."
 
 [error.signup_provider]
 other = "New accounts can't be created with this sign-in method. Use another option on the sign-in page."
@@ -475,7 +475,7 @@ other = "This sign-in link is invalid or has expired. Request a new one."
 other = "The sign-in attempt failed. Try again."
 
 [error.mail_disabled]
-other = "Email is disabled on this instance."
+other = "Email is turned off on this instance, so sign-in links cannot be sent. Use another sign-in method."
 
 # ---- Spaces ----
 
@@ -594,7 +594,7 @@ other = "Manage"
 other = "This person is already a member of the space."
 
 [error.invalid_invitation]
-other = "This invitation is invalid, expired or already used."
+other = "This invitation is invalid, expired or already used. Ask the person who invited you for a new link."
 
 [error.owner_immovable]
 other = "The owner cannot be removed or demoted. Transfer ownership first."
@@ -820,6 +820,9 @@ other = "Next month"
 
 [create.lands_in]
 other = "It goes into {{.Space}}."
+
+[error.back_login]
+other = "Back to sign-in"
 
 [error.back_poll]
 other = "Back to the poll"

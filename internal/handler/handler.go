@@ -353,11 +353,21 @@ func (h *Handler) renderError(w http.ResponseWriter, r *http.Request, status int
 	h.renderErrorTo(w, r, status, msgID, backToPoll(r, status))
 }
 
-// renderErrorTo is renderError with an explicit way back.
+// renderErrorTo is renderError with an explicit way back to a poll.
 func (h *Handler) renderErrorTo(w http.ResponseWriter, r *http.Request, status int, msgID, back string) {
 	loc := h.locale(r)
 	h.render(w, r, status, templates.ErrorPage(templates.ErrorProps{
 		Loc: loc, User: h.currentUser(r), Message: loc.T(msgID), BackURL: back,
+	}))
+}
+
+// renderSignInError is an error page whose way out is the sign-in page:
+// every failed sign-in or invitation step can be retried from there.
+func (h *Handler) renderSignInError(w http.ResponseWriter, r *http.Request, status int, msgID string) {
+	loc := h.locale(r)
+	h.render(w, r, status, templates.ErrorPage(templates.ErrorProps{
+		Loc: loc, User: h.currentUser(r), Message: loc.T(msgID),
+		BackURL: "/login", BackLabel: "error.back_login",
 	}))
 }
 

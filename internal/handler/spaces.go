@@ -35,7 +35,7 @@ func (h *Handler) spaceError(w http.ResponseWriter, r *http.Request, err error) 
 	case errors.Is(err, space.ErrAlreadyMember):
 		h.renderError(w, r, http.StatusConflict, "error.already_member")
 	case errors.Is(err, space.ErrInvalidInvitation):
-		h.renderError(w, r, http.StatusForbidden, "error.invalid_invitation")
+		h.renderSignInError(w, r, http.StatusForbidden, "error.invalid_invitation")
 	case errors.Is(err, space.ErrOwnerImmovable):
 		h.renderError(w, r, http.StatusConflict, "error.owner_immovable")
 	case errors.Is(err, space.ErrNotAMember):
