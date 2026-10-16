@@ -19,6 +19,11 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 					<button class="btn btn-sm" type="button" hidden data-copy="admin-url" data-copied={ a.Loc.T("admin.copied") }>{ a.Loc.T("admin.copy") }</button>
 				</div>
 			</div>
+		} else if a.New {
+			<div role="status" class="banner mt-6">
+				<p class="font-semibold">{ a.Loc.T("admin.new_banner_title") }</p>
+				<p class="mt-1 text-sm">{ a.Loc.T("admin.new_banner_account") }</p>
+			</div>
 		} else if a.AdminURL != "" {
 			<div hidden data-admin-link data-title={ a.Poll.Title } data-url={ a.AdminURL }></div>
 		}

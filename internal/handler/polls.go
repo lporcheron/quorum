@@ -101,7 +101,7 @@ func (h *Handler) CreatePoll(w http.ResponseWriter, r *http.Request) {
 	// A signed-in creator's poll is already in their dashboard; the
 	// capability link (and its save-this warning) is for guests.
 	if in.CreatedByUserID != 0 {
-		redirect(w, r, "/polls/"+p.PublicID+"/manage")
+		redirect(w, r, "/polls/"+p.PublicID+"/manage?new=1")
 		return
 	}
 	redirect(w, r, "/polls/"+p.PublicID+"/admin/"+adminToken+"?new=1")

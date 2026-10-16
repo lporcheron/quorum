@@ -204,6 +204,9 @@ other = "Run this poll"
 [admin.new_banner_title]
 other = "Your poll is live."
 
+[admin.new_banner_account]
+other = "Copy the guest link below and send it to the people you are inviting. The poll is in your dashboard."
+
 [admin.new_banner_body]
 other = "This page is your admin link. It is shown only here — save it now. Anyone who has it controls the poll."
 

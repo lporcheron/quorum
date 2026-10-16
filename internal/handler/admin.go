@@ -81,7 +81,7 @@ func (h *Handler) ShowPollAdmin(w http.ResponseWriter, r *http.Request) {
 		BasePath:       base,
 		AdminURL:       adminURL,
 		PublicURL:      h.baseURL + "/polls/" + p.PublicID,
-		New:            r.URL.Query().Get("new") == "1" && adminURL != "",
+		New:            r.URL.Query().Get("new") == "1",
 		Saved:          r.URL.Query().Get("saved") == "1",
 		FinalizedLabel: h.finalizedOptionLabel(r, p, grid.Loc.Lang, grid.TZ),
 		MailEnabled:    h.mailer.Enabled(),
