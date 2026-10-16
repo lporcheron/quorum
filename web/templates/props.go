@@ -15,9 +15,11 @@ import (
 
 // HomeProps feeds the landing/creation page.
 type HomeProps struct {
-	Loc       *i18n.Locale
-	User      *auth.User
-	Timezones []string
+	Loc   *i18n.Locale
+	User  *auth.User
+	Zones []Zone
+	// Now dates the UTC offsets shown next to each zone.
+	Now time.Time
 	// CanCreate is false when the instance reserves poll creation for
 	// signed-in users and the visitor is signed out.
 	CanCreate bool
@@ -82,13 +84,13 @@ func (p HomeProps) noscriptRows() []DraftOption {
 
 // PollPageProps feeds the public poll page and its grid partial.
 type PollPageProps struct {
-	Loc       *i18n.Locale
-	User      *auth.User
-	Poll      poll.Poll
-	View      poll.View
-	TZ        *time.Location
-	TZName    string
-	Timezones []string
+	Loc    *i18n.Locale
+	User   *auth.User
+	Poll   poll.Poll
+	View   poll.View
+	TZ     *time.Location
+	TZName string
+	Zones  []Zone
 	// Me is set when the viewer arrived through their personal edit
 	// link; EditToken is the raw token for form actions.
 	Me         *poll.Participant
@@ -129,6 +131,17 @@ type VoteDraft struct {
 }
 
 func (p PollPageProps) lang() string { return p.Loc.Lang }
+
+// tzInstant dates the UTC offsets in the zone selector: the poll's
+// first slot, so a summer event lists summer offsets.
+func (p PollPageProps) tzInstant() time.Time {
+	for _, o := range p.View.Options {
+		if !o.AllDay() {
+			return o.StartsAt
+		}
+	}
+	return p.Poll.CreatedAt
+}
 
 // pollPath builds sub-paths under the poll.
 func (p PollPageProps) pollPath(suffix string) string {
@@ -268,15 +281,6 @@ func winnerKey(st poll.Status) string {
 		return "poll.final_choice"
 	}
 	return "poll.winner"
-}
-
-func contains(list []string, s string) bool {
-	for _, v := range list {
-		if v == s {
-			return true
-		}
-	}
-	return false
 }
 
 // ringDash returns the stroke-dasharray for the quorum ring: the arc

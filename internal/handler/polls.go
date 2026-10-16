@@ -25,7 +25,8 @@ func (h *Handler) homeProps(r *http.Request) templates.HomeProps {
 	props := templates.HomeProps{
 		Loc:       h.locale(r),
 		User:      user,
-		Timezones: poll.CommonTimezones,
+		Zones:     h.zones,
+		Now:       time.Now(),
 		CanCreate: h.canCreatePoll(r, user),
 		CanNotify: user != nil && h.mailer.Enabled(),
 	}
@@ -214,7 +215,7 @@ func (h *Handler) pollProps(r *http.Request, p poll.Poll, me *poll.Participant, 
 		View:      v,
 		TZ:        tz,
 		TZName:    tzName,
-		Timezones: poll.CommonTimezones,
+		Zones:     h.zones,
 		Me:        me,
 		EditToken: editToken,
 		OGImage:   h.baseURL + web.AssetURL("og.png"),

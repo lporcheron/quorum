@@ -73,6 +73,9 @@ type Handler struct {
 	adminEmails map[string]bool
 	trustProxy  bool
 
+	// zones are the selectable timezones, loaded once.
+	zones []templates.Zone
+
 	// Per-IP fixed-window budgets on the abuse-prone endpoints.
 	limitCreate *ratelimit.Limiter
 	limitVote   *ratelimit.Limiter // votes and comments
@@ -99,6 +102,7 @@ func New(d Deps) *Handler {
 		sessions: d.Sessions, mailer: d.Mailer, notify: d.Notifier,
 		settings: d.Settings, baseURL: strings.TrimSuffix(d.BaseURL, "/"),
 		adminEmails: admins, trustProxy: d.TrustProxy,
+		zones:       templates.LoadZones(poll.CommonTimezones),
 		limitCreate: ratelimit.New(30, time.Hour, nil),
 		limitVote:   ratelimit.New(120, time.Hour, nil),
 		limitEmail:  ratelimit.New(5, time.Hour, nil),

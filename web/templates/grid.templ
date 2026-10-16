@@ -24,11 +24,11 @@ templ Grid(p PollPageProps) {
 			>
 				<label for="tz-select" class="text-ink/70">{ p.Loc.T("poll.tz_label") }</label>
 				<select id="tz-select" name="tz" class="field w-auto" data-tz-select>
-					if !contains(p.Timezones, p.TZName) {
-						<option value={ p.TZName } selected>{ p.TZName }</option>
+					if !hasZone(p.Zones, p.TZName) {
+						<option value={ p.TZName } selected>{ TZLabel(p.TZName, p.tzInstant()) }</option>
 					}
-					for _, tz := range p.Timezones {
-						<option value={ tz } selected?={ tz == p.TZName }>{ tz }</option>
+					for _, z := range p.Zones {
+						<option value={ z.Name } selected?={ z.Name == p.TZName }>{ ZoneLabel(z, p.tzInstant()) }</option>
 					}
 				</select>
 				if p.EditToken != "" {

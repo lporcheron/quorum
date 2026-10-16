@@ -63,14 +63,76 @@ func OptionMonthYear(lang string, o poll.Option, loc *time.Location) string {
 }
 
 // OptionTimeRange returns "19:00 – 21:00" for timed options, "" for
-// all-day ones. Always 24-hour: the counts column must align.
+// all-day ones. Always 24-hour: the counts column must align. A slot
+// that ends on a later day in the viewer's zone says so: "23:00 –
+// 01:00 (+1)". Ending exactly at midnight needs no marker.
 func OptionTimeRange(o poll.Option, loc *time.Location) string {
 	if o.AllDay() {
 		return ""
 	}
 	start := o.StartsAt.In(loc)
 	end := o.EndsAt().In(loc)
-	return start.Format("15:04") + " – " + end.Format("15:04")
+	out := start.Format("15:04") + " – " + end.Format("15:04")
+	sy, sm, sd := start.Date()
+	startDay := time.Date(sy, sm, sd, 0, 0, 0, 0, time.UTC)
+	ey, em, ed := end.Date()
+	days := int(time.Date(ey, em, ed, 0, 0, 0, 0, time.UTC).Sub(startDay).Hours() / 24)
+	if end.Hour() == 0 && end.Minute() == 0 {
+		days--
+	}
+	if days > 0 {
+		out += fmt.Sprintf(" (+%d)", days)
+	}
+	return out
+}
+
+// Zone is a timezone offered by a selector, loaded once at startup:
+// time.LoadLocation parses its tzdata on every call.
+type Zone struct {
+	Name string
+	Loc  *time.Location
+}
+
+// LoadZones resolves names, skipping any the tzdata does not know.
+func LoadZones(names []string) []Zone {
+	zones := make([]Zone, 0, len(names))
+	for _, n := range names {
+		if loc, err := time.LoadLocation(n); err == nil {
+			zones = append(zones, Zone{Name: n, Loc: loc})
+		}
+	}
+	return zones
+}
+
+func hasZone(zones []Zone, name string) bool {
+	for _, z := range zones {
+		if z.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+// TZLabel names a zone with its UTC offset at the given instant, e.g.
+// "Europe/Paris (UTC+01:00)". The instant matters: the offset moves
+// with daylight saving time. For a zone outside the preloaded list.
+func TZLabel(tz string, at time.Time) string {
+	loc, err := time.LoadLocation(tz)
+	if err != nil {
+		return tz
+	}
+	return ZoneLabel(Zone{Name: tz, Loc: loc}, at)
+}
+
+// ZoneLabel is TZLabel for a preloaded zone.
+func ZoneLabel(z Zone, at time.Time) string {
+	tz := z.Name
+	_, secs := at.In(z.Loc).Zone()
+	sign := "+"
+	if secs < 0 {
+		sign, secs = "-", -secs
+	}
+	return fmt.Sprintf("%s (UTC%s%02d:%02d)", tz, sign, secs/3600, secs%3600/60)
 }
 
 // OptionLabel is the one-line form, e.g. "sam. 12 sept. 2026, 19:00 – 21:00".

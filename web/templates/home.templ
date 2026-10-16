@@ -44,8 +44,8 @@ templ Home(p HomeProps) {
 						<label class="block" data-tz-row>
 							<span class="lbl">{ p.Loc.T("create.timezone_label") }</span>
 							<select class="field" name="timezone" data-tz-select>
-								for _, tz := range p.Timezones {
-									<option value={ tz } selected?={ tz == d.Timezone }>{ tz }</option>
+								for _, z := range p.Zones {
+									<option value={ z.Name } selected?={ z.Name == d.Timezone }>{ ZoneLabel(z, p.Now) }</option>
 								}
 							</select>
 						</label>
