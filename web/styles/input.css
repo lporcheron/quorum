@@ -206,7 +206,22 @@
 
 	/* ---- results matrix (desktop) ---- */
 
-	.qmatrix { border: 1px solid --alpha(var(--color-ink) / 25%); background: var(--color-card); }
+	.qscroll { overflow-x: auto; }
+	.qmatrix {
+		display: grid;
+		min-width: 100%;
+		width: max-content;
+		border: 1px solid --alpha(var(--color-ink) / 25%);
+		background: var(--color-card);
+	}
+	/* The names column stays put while dates scroll by. */
+	.qpin {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		background: var(--color-card);
+		border-right-color: --alpha(var(--color-ink) / 25%);
+	}
 	.qcell {
 		padding: --spacing(1.5) --spacing(2);
 		border-bottom: 1px solid --alpha(var(--color-ink) / 12%);

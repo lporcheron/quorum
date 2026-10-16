@@ -105,6 +105,9 @@ other = "The organizer keeps the participant list private. Totals stay public."
 [poll.winner]
 other = "Leading option"
 
+[poll.results_label]
+other = "Results"
+
 [poll.final_choice]
 other = "Final date"
 

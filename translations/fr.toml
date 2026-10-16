@@ -105,6 +105,9 @@ other = "L'organisateur garde la liste des participants privée. Les totaux rest
 [poll.winner]
 other = "Option en tête"
 
+[poll.results_label]
+other = "Résultats"
+
 [poll.final_choice]
 other = "Date retenue"
 
