@@ -80,6 +80,9 @@ templ matrix(p PollPageProps) {
 							if tr := OptionTimeRange(o, p.TZ); tr != "" {
 								<span class="mt-1 font-mono text-xs">{ tr }</span>
 							}
+							if p.View.Tallies[i].Winner {
+								<span class="sr-only">{ p.Loc.T(winnerKey(p.Poll.Status)) }</span>
+							}
 						</div>
 					}
 				</div>
@@ -125,7 +128,12 @@ templ tallyCell(p PollPageProps, i int) {
 		if p.View.Tallies[i].IfNeedBe > 0 {
 			<span class="font-mono text-xs tabular-nums text-ifneedbe-text" aria-hidden="true">{ fmt.Sprintf("+%d", p.View.Tallies[i].IfNeedBe) }</span>
 		}
-		<span class="sr-only">{ tallyText(p.Loc, p.View.Tallies[i]) }</span>
+		<span class="sr-only">
+			{ tallyText(p.Loc, p.View.Tallies[i]) }
+			if p.View.Tallies[i].Winner {
+				{ ", " + p.Loc.T(winnerKey(p.Poll.Status)) }
+			}
+		</span>
 	</div>
 }
 
