@@ -601,6 +601,9 @@ other = "Add to calendar (.ics)"
 [error.not_finalizable]
 other = "This poll is already decided."
 
+[error.options_locked]
+other = "This poll is decided, so its dates can no longer change."
+
 [error.not_finalized]
 other = "This poll has no finalized date."
 

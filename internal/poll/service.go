@@ -508,6 +508,9 @@ func (s *Service) UpdateDetails(ctx context.Context, p Poll, in Details) error {
 // Slot times are read in loc, the zone the organizer typed them in
 // (nil means the poll's own zone).
 func (s *Service) AddOptions(ctx context.Context, p Poll, slots []TimedSlot, dates []Date, loc *time.Location) error {
+	if p.Decided() {
+		return ErrDecided
+	}
 	if p.Kind == KindTimed && len(dates) > 0 || p.Kind == KindAllDay && len(slots) > 0 {
 		return fmt.Errorf("%w: option kind does not match poll kind", ErrDuplicateOption)
 	}
@@ -526,8 +529,13 @@ func (s *Service) AddOptions(ctx context.Context, p Poll, slots []TimedSlot, dat
 	})
 }
 
-// RemoveOption deletes an option; votes cascade away with it.
+// RemoveOption deletes an option; votes cascade away with it. A decided
+// poll keeps its options: deleting the chosen one would leave a
+// finalized poll without a date.
 func (s *Service) RemoveOption(ctx context.Context, p Poll, optionID int64) error {
+	if p.Decided() {
+		return ErrDecided
+	}
 	if err := s.store.DeletePollOption(ctx, sqlite.DeletePollOptionParams{ID: optionID, PollID: p.ID}); err != nil {
 		return fmt.Errorf("delete option: %w", err)
 	}

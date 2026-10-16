@@ -116,41 +116,45 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 								<button class={ "btn btn-sm", templ.KV("btn-primary", a.View.Tallies[i].Winner) } type="submit" data-confirm={ a.finalizeConfirm() }>{ a.Loc.T("admin.finalize") }</button>
 							</form>
 						}
-						<form method="post" action={ templ.URL(a.adminPath("/options/" + itoa(o.ID) + "/delete")) }>
-							@csrfField()
-							<button class="btn-link text-xs" type="submit" data-confirm={ a.Loc.T("admin.confirm_delete_option") }>{ a.Loc.T("admin.delete_option") }</button>
-						</form>
+						if !a.Poll.Decided() {
+							<form method="post" action={ templ.URL(a.adminPath("/options/" + itoa(o.ID) + "/delete")) }>
+								@csrfField()
+								<button class="btn-link text-xs" type="submit" data-confirm={ a.Loc.T("admin.confirm_delete_option") }>{ a.Loc.T("admin.delete_option") }</button>
+							</form>
+						}
 					</li>
 				}
 			</ul>
-			<details class="mt-3">
-				<summary class="cursor-pointer text-sm font-semibold">{ a.Loc.T("admin.add_options_heading") }</summary>
-				<form method="post" action={ templ.URL(a.adminPath("/options")) } class="mt-2 space-y-2">
-					@csrfField()
-					if a.Poll.Kind == poll.KindTimed {
-						<input type="hidden" name="tz" value={ grid.TZName }/>
-					}
-					for range 3 {
-						<div class="flex flex-wrap gap-2">
-							<label class="block">
-								<span class="lbl">{ a.Loc.T("create.date_label") }</span>
-								<input class="field" type="date" name="option_date"/>
-							</label>
-							if a.Poll.Kind == poll.KindTimed {
+			if !a.Poll.Decided() {
+				<details class="mt-3">
+					<summary class="cursor-pointer text-sm font-semibold">{ a.Loc.T("admin.add_options_heading") }</summary>
+					<form method="post" action={ templ.URL(a.adminPath("/options")) } class="mt-2 space-y-2">
+						@csrfField()
+						if a.Poll.Kind == poll.KindTimed {
+							<input type="hidden" name="tz" value={ grid.TZName }/>
+						}
+						for range 3 {
+							<div class="flex flex-wrap gap-2">
 								<label class="block">
-									<span class="lbl">{ a.Loc.T("create.start_label") }</span>
-									<input class="field" type="time" name="option_start"/>
+									<span class="lbl">{ a.Loc.T("create.date_label") }</span>
+									<input class="field" type="date" name="option_date"/>
 								</label>
-								<label class="block">
-									<span class="lbl">{ a.Loc.T("create.duration_label") }</span>
-									@durationSelect("option_duration")
-								</label>
-							}
-						</div>
-					}
-					<button class="btn btn-sm" type="submit">{ a.Loc.T("admin.add_options_submit") }</button>
-				</form>
-			</details>
+								if a.Poll.Kind == poll.KindTimed {
+									<label class="block">
+										<span class="lbl">{ a.Loc.T("create.start_label") }</span>
+										<input class="field" type="time" name="option_start"/>
+									</label>
+									<label class="block">
+										<span class="lbl">{ a.Loc.T("create.duration_label") }</span>
+										@durationSelect("option_duration")
+									</label>
+								}
+							</div>
+						}
+						<button class="btn btn-sm" type="submit">{ a.Loc.T("admin.add_options_submit") }</button>
+					</form>
+				</details>
+			}
 		</section>
 		if !a.Poll.Claimed() {
 			<section class="panel mt-6">

@@ -451,3 +451,26 @@ func createTestUser(t *testing.T, s *Service, email string) int64 {
 	}
 	return u.ID
 }
+
+// TestDecidedPollFreezesOptions: once finalized, options can be neither
+// added nor removed — removing the chosen one would orphan the decision.
+func TestDecidedPollFreezesOptions(t *testing.T) {
+	ctx, s := newTestService(t)
+	p, _ := createTimedPoll(t, ctx, s)
+	v, _ := s.View(ctx, p)
+	if _, err := s.Finalize(ctx, p, v.Options[0].ID); err != nil {
+		t.Fatalf("Finalize: %v", err)
+	}
+	p, _ = s.ByPublicID(ctx, p.PublicID)
+
+	if err := s.RemoveOption(ctx, p, v.Options[0].ID); !errors.Is(err, ErrDecided) {
+		t.Errorf("RemoveOption on a finalized poll: %v, want ErrDecided", err)
+	}
+	slot := []TimedSlot{{Date: Date{2026, time.September, 20}, Hour: 19, Duration: time.Hour}}
+	if err := s.AddOptions(ctx, p, slot, nil, nil); !errors.Is(err, ErrDecided) {
+		t.Errorf("AddOptions on a finalized poll: %v, want ErrDecided", err)
+	}
+	if v, _ = s.View(ctx, p); len(v.Options) != 2 {
+		t.Errorf("options = %d, want 2", len(v.Options))
+	}
+}

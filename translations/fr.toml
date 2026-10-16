@@ -601,6 +601,9 @@ other = "Ajouter au calendrier (.ics)"
 [error.not_finalizable]
 other = "Ce sondage est déjà tranché."
 
+[error.options_locked]
+other = "Ce sondage est décidé : ses dates ne peuvent plus changer."
+
 [error.not_finalized]
 other = "Ce sondage n'a pas de date arrêtée."
 

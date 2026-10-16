@@ -63,6 +63,7 @@ var (
 	ErrNotFinalizable   = errors.New("poll cannot be finalized in its current state")
 	ErrNotFinalized     = errors.New("poll is not finalized")
 	ErrNotPausable      = errors.New("a finalized or cancelled poll cannot be paused or resumed")
+	ErrDecided          = errors.New("a decided poll's options cannot change")
 )
 
 // Poll is the domain view of a poll row.
@@ -98,6 +99,10 @@ type Poll struct {
 
 // Claimed reports whether an account owns this poll.
 func (p Poll) Claimed() bool { return p.CreatedByUserID != 0 }
+
+// Decided reports whether the organizer has finalized or cancelled the
+// event: its options are then frozen.
+func (p Poll) Decided() bool { return p.Status == StatusFinalized || p.Status == StatusCancelled }
 
 // Open reports whether the poll currently accepts votes.
 func (p Poll) Open() bool { return p.Status == StatusLive }

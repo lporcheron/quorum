@@ -396,6 +396,8 @@ func errStatus(err error) (int, string) {
 		return http.StatusConflict, "error.not_finalized"
 	case errors.Is(err, poll.ErrNotPausable):
 		return http.StatusConflict, "error.not_pausable"
+	case errors.Is(err, poll.ErrDecided):
+		return http.StatusConflict, "error.options_locked"
 	}
 	return http.StatusInternalServerError, "error.internal"
 }
