@@ -67,7 +67,7 @@ other = "Début"
 other = "Durée"
 
 [create.hide_participants]
-other = "Masquer les participants entre eux"
+other = "Cacher les noms des votants aux autres votants"
 
 [create.require_email]
 other = "Exiger l'email des votants"
@@ -272,7 +272,7 @@ other = "Reprendre le vote"
 other = "Le vote est en pause."
 
 [admin.danger_heading]
-other = "Zone à risque"
+other = "Zone de danger"
 
 [admin.regenerate]
 other = "Régénérer le lien d'administration"
@@ -588,7 +588,7 @@ other = "Vous êtes invité à rejoindre l'espace {{.Space}} sur {{.Instance}}.\
 other = "Rejoindre {{.Space}}"
 
 [invitation.body]
-other = "Vous êtes invité à rejoindre cet espace comme {{.Role}}."
+other = "Vous êtes invité à rejoindre cet espace en tant que {{.Role}}."
 
 [invitation.accept]
 other = "Rejoindre cet espace"
@@ -784,14 +784,14 @@ other = "Autoriser la création de nouveaux comptes"
 other = "Autoriser les visiteurs non connectés à créer des sondages"
 
 [instadmin.jobs]
-other = "File de jobs"
+other = "File de tâches"
 
 [instadmin.jobs_pending]
-one = "{{.Count}} job en attente"
-other = "{{.Count}} jobs en attente"
+one = "{{.Count}} tâche en attente"
+other = "{{.Count}} tâches en attente"
 
 [instadmin.no_dead_jobs]
-other = "Aucun job mort. La file est saine."
+other = "Aucune tâche en échec. La file est saine."
 
 [instadmin.attempts]
 one = "{{.Count}} tentative"
@@ -936,4 +936,4 @@ other = "Retenir cette date et clore le sondage ? Le vote s'arrête et la date s
 other = "Retirer ce membre de l'espace ?"
 
 [grid.tally_sr]
-other = "{{.Yes}} oui, {{.IfNeedBe}} si besoin"
+other = "{{.Yes}} oui, {{.IfNeedBe}} si nécessaire"
