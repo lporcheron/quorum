@@ -170,6 +170,8 @@
 		}) : null;
 	});
 	on("htmx:afterSwap", () => {
+		var s = $("[data-tz-status]"), z = $("#grid select[data-tz-select]");
+		if (s && z) s.textContent = attr(s, "data-l10n") + " " + z.value;
 		var f = draft && $("#vote");
 		if (!f) return;
 		draft.forEach((d) => {

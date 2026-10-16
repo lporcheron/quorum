@@ -71,6 +71,9 @@ templ PollPage(p PollPageProps) {
 				}
 			</div>
 		</div>
+		// Outside #grid: a live region swapped in with the grid would not
+		// be announced.
+		<p class="sr-only" role="status" data-tz-status data-l10n={ p.Loc.T("poll.tz_label") }></p>
 		@Grid(p)
 		@commentsSection(p)
 	}
