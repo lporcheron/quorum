@@ -201,6 +201,10 @@ other = "Votre sondage est en ligne."
 [admin.new_banner_account]
 other = "Copiez le lien invité ci-dessous et envoyez-le aux personnes que vous conviez. Le sondage est dans votre tableau de bord."
 
+[admin.retention_note]
+one = "Sans activité pendant {{.Count}} jour, le sondage et ses votes sont supprimés."
+other = "Sans activité pendant {{.Count}} jours, le sondage et ses votes sont supprimés."
+
 [admin.new_banner_body]
 other = "Cette page est votre lien d'administration. Il n'est affiché qu'ici — enregistrez-le maintenant. Quiconque le détient contrôle le sondage."
 

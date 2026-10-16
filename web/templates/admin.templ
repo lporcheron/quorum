@@ -14,6 +14,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 			<div class="banner banner-strong mt-6" data-admin-link data-title={ a.Poll.Title }>
 				<p class="font-semibold">{ a.Loc.T("admin.new_banner_title") }</p>
 				<p class="mt-1 text-sm">{ a.Loc.T("admin.new_banner_body") }</p>
+				<p class="mt-1 text-sm">{ a.Loc.TN("admin.retention_note", a.Poll.RetentionDays) }</p>
 				<div class="mt-2 flex gap-2">
 					<input class="field flex-1 font-mono text-xs" type="text" readonly value={ a.AdminURL } id="admin-url"/>
 					<button class="btn btn-sm" type="button" hidden data-copy="admin-url" data-copied={ a.Loc.T("admin.copied") }>{ a.Loc.T("admin.copy") }</button>
