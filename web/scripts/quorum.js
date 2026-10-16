@@ -68,11 +68,18 @@
 			return (f.type === "text" || f.type === "email" || f.tagName === "TEXTAREA") && !f.readOnly && f.value !== f.defaultValue;
 		});
 	}
+	// A second click while the first submit is on its way would create
+	// a second poll or ballot: ignore it.
 	on("submit", (ev) => {
-		if (!ev.defaultPrevented && ev.target.hasAttribute("data-unsaved-guard")) ev.target.setAttribute("data-submitting", "");
+		var f = ev.target;
+		if (ev.defaultPrevented || f.method !== "post") return;
+		if (f.hasAttribute("data-submitting")) { ev.preventDefault(); return; }
+		f.setAttribute("data-submitting", "");
+		if (ev.submitter) ev.submitter.setAttribute("aria-disabled", "true");
 	});
 	addEventListener("pageshow", () => {
 		$$("form[data-submitting]").forEach((f) => { f.removeAttribute("data-submitting"); });
+		$$("[aria-disabled=true]").forEach((b) => { b.removeAttribute("aria-disabled"); });
 	});
 	addEventListener("beforeunload", (ev) => {
 		if ($$("form[data-unsaved-guard]:not([data-submitting])").some(isDirty)) { ev.preventDefault(); ev.returnValue = ""; }
@@ -147,6 +154,12 @@
 			select.dispatchEvent(new Event("change", { bubbles: true }));
 		}
 	});
+
+	// Zone switch: say it is loading; if the swap fails, fall back to a
+	// plain page load rather than leave the selector lying.
+	on("htmx:beforeRequest", (ev) => { var g = $("#grid"); if (g && g.contains(ev.target)) g.setAttribute("aria-busy", "true"); });
+	on("htmx:afterRequest", () => { var g = $("#grid"); if (g) g.removeAttribute("aria-busy"); });
+	on("htmx:responseError", (ev) => { var f = ev.target.closest && ev.target.closest("form"); if (f) f.submit(); });
 
 	// A zone switch re-renders the vote form: carry the ballot over.
 	var draft = null;

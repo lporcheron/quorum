@@ -20,6 +20,7 @@ templ Grid(p PollPageProps) {
 				hx-target="#grid"
 				hx-swap="outerHTML"
 				hx-trigger="change"
+				hx-sync="this:replace"
 			>
 				<label for="tz-select" class="text-ink/70">{ p.Loc.T("poll.tz_label") }</label>
 				<select id="tz-select" name="tz" class="field w-auto" data-tz-select>

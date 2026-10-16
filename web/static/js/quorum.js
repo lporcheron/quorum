@@ -52,10 +52,15 @@ return(f.type==="text"||f.type==="email"||f.tagName==="TEXTAREA")&&!f.readOnly&&
 });
 }
 on("submit",(ev)=>{
-if(!ev.defaultPrevented&&ev.target.hasAttribute("data-unsaved-guard"))ev.target.setAttribute("data-submitting","");
+var f=ev.target;
+if(ev.defaultPrevented||f.method!=="post")return;
+if(f.hasAttribute("data-submitting")){ev.preventDefault();return;}
+f.setAttribute("data-submitting","");
+if(ev.submitter)ev.submitter.setAttribute("aria-disabled","true");
 });
 addEventListener("pageshow",()=>{
 $$("form[data-submitting]").forEach((f)=>{f.removeAttribute("data-submitting");});
+$$("[aria-disabled=true]").forEach((b)=>{b.removeAttribute("aria-disabled");});
 });
 addEventListener("beforeunload",(ev)=>{
 if($$("form[data-unsaved-guard]:not([data-submitting])").some(isDirty)){ev.preventDefault();ev.returnValue="";}
@@ -110,6 +115,9 @@ select.value=browserTZ;
 select.dispatchEvent(new Event("change",{bubbles:true}));
 }
 });
+on("htmx:beforeRequest",(ev)=>{var g=$("#grid");if(g&&g.contains(ev.target))g.setAttribute("aria-busy","true");});
+on("htmx:afterRequest",()=>{var g=$("#grid");if(g)g.removeAttribute("aria-busy");});
+on("htmx:responseError",(ev)=>{var f=ev.target.closest&&ev.target.closest("form");if(f)f.submit();});
 var draft=null;
 on("htmx:beforeSwap",(ev)=>{
 var f=ev.detail.target.id==="grid"&&$("#vote");

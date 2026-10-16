@@ -216,6 +216,8 @@
 	/* ---- results matrix (desktop) ---- */
 
 	.qscroll { overflow-x: auto; }
+	#grid[aria-busy="true"] .qmatrix, #grid[aria-busy="true"] [data-vote-rows] { opacity: 0.5; }
+	[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 	.qmatrix {
 		display: grid;
 		min-width: 100%;
