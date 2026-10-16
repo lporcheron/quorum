@@ -135,7 +135,7 @@
 	}
 
 	.field {
-		border: 1px solid --alpha(var(--color-ink) / 35%);
+		border: 1px solid --alpha(var(--color-ink) / 55%);
 		background: var(--color-card);
 		padding: --spacing(1.5) --spacing(2);
 		font-size: var(--text-sm);
@@ -189,7 +189,7 @@
 
 	/* ---- three-state segmented control ---- */
 
-	.seg { display: inline-flex; border: 1px solid --alpha(var(--color-ink) / 35%); }
+	.seg { display: inline-flex; border: 1px solid --alpha(var(--color-ink) / 55%); }
 	.seg-opt {
 		display: inline-flex;
 		align-items: center;
@@ -207,7 +207,7 @@
 	.seg-yes:has(input:checked) { background: var(--color-yes); color: var(--color-on-yes); }
 	.seg-ifneedbe:has(input:checked) { background: var(--color-ifneedbe); color: #141b2d; }
 	.seg-no:has(input:checked) { background: var(--color-no); color: var(--color-ink); }
-	.seg-kind { border: 1px solid --alpha(var(--color-ink) / 35%); }
+	.seg-kind { border: 1px solid --alpha(var(--color-ink) / 55%); }
 	.seg-kind:has(input:checked) { background: var(--color-ink); color: var(--color-paper); }
 
 	/* ---- results matrix (desktop) ---- */
@@ -325,7 +325,7 @@
 	.cal-head { display: flex; align-items: center; gap: --spacing(2); margin-top: --spacing(2); }
 	.cal-title { font-weight: 600; font-size: var(--text-sm); min-width: --spacing(36); text-align: center; }
 	.cal-nav {
-		border: 1px solid --alpha(var(--color-ink) / 35%);
+		border: 1px solid --alpha(var(--color-ink) / 55%);
 		width: --spacing(7); height: --spacing(7);
 		cursor: pointer;
 		background: var(--color-card);
