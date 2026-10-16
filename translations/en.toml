@@ -791,6 +791,24 @@ other = "My account"
 [account.heading]
 other = "My account"
 
+[account.name_label]
+other = "Display name"
+
+[account.name_help]
+other = "Shown on your votes and comments."
+
+[account.locale_label]
+other = "Language"
+
+[account.locale_help]
+other = "Used for the pages and the emails you receive."
+
+[error.display_name_too_long]
+other = "Shorten the display name to 100 characters or fewer."
+
+[error.display_name_required]
+other = "Enter a display name."
+
 [account.delete_check]
 other = "I understand: my account and my personal polls are deleted for good."
 

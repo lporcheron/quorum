@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/a-h/templ"
@@ -188,6 +189,33 @@ func atoiInRange(s string, min, max int) (int, error) {
 
 // currentUser returns the signed-in user, or nil.
 func (h *Handler) currentUser(r *http.Request) *auth.User {
+	if c, ok := r.Context().Value(userCacheKey{}).(*userCache); ok {
+		c.once.Do(func() { c.user = h.loadUser(r) })
+		return c.user
+	}
+	return h.loadUser(r)
+}
+
+// userCacheKey and userCache memoize the signed-in user for one
+// request: rendering a page asks for it from several places (chrome,
+// locale, props), each a database read otherwise.
+type userCacheKey struct{}
+
+type userCache struct {
+	once sync.Once
+	user *auth.User
+}
+
+// UserCache installs the per-request memo read by currentUser. It must
+// run inside the session middleware. A handler that signs a user in or
+// out redirects right away, so the memo never outlives a change.
+func (h *Handler) UserCache(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), userCacheKey{}, &userCache{})))
+	})
+}
+
+func (h *Handler) loadUser(r *http.Request) *auth.User {
 	id := h.sessions.GetInt64(r.Context(), auth.SessionUserKey)
 	if id == 0 {
 		return nil
@@ -253,6 +281,9 @@ func (h *Handler) SetTheme(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) locale(r *http.Request) *i18n.Locale {
 	if c, err := r.Cookie(langCookie); err == nil && c.Value != "" {
 		return h.tr.Locale(c.Value)
+	}
+	if u := h.currentUser(r); u != nil && u.Locale != "" {
+		return h.tr.Locale(u.Locale)
 	}
 	return h.tr.Locale(r.Header.Get("Accept-Language"))
 }
@@ -326,6 +357,16 @@ func (h *Handler) SetLanguage(w http.ResponseWriter, r *http.Request) {
 		h.renderError(w, r, http.StatusBadRequest, "error.bad_request")
 		return
 	}
+	setLangCookie(w, lang)
+	dest := next(r)
+	if dest == "" {
+		dest = "/"
+	}
+	redirect(w, r, dest)
+}
+
+// setLangCookie remembers the interface language for this browser.
+func setLangCookie(w http.ResponseWriter, lang string) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     langCookie,
 		Value:    lang,
@@ -333,11 +374,6 @@ func (h *Handler) SetLanguage(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   365 * 24 * 3600,
 		SameSite: http.SameSiteLaxMode,
 	})
-	dest := next(r)
-	if dest == "" {
-		dest = "/"
-	}
-	redirect(w, r, dest)
 }
 
 // parseForm reads the body with a hard size cap.

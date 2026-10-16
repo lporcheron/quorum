@@ -791,6 +791,24 @@ other = "Mon compte"
 [account.heading]
 other = "Mon compte"
 
+[account.name_label]
+other = "Nom affiché"
+
+[account.name_help]
+other = "Affiché sur vos votes et vos commentaires."
+
+[account.locale_label]
+other = "Langue"
+
+[account.locale_help]
+other = "Utilisée pour les pages et les emails que vous recevez."
+
+[error.display_name_too_long]
+other = "Raccourcissez le nom affiché à 100 caractères au plus."
+
+[error.display_name_required]
+other = "Saisissez un nom affiché."
+
 [account.delete_check]
 other = "Je comprends : mon compte et mes sondages personnels sont supprimés définitivement."
 

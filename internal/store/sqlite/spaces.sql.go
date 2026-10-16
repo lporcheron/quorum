@@ -286,7 +286,7 @@ func (q *Queries) ListSpaceInvitations(ctx context.Context, spaceID int64) ([]Sp
 }
 
 const listSpaceMembers = `-- name: ListSpaceMembers :many
-SELECT space_members.role, space_members.created_at AS member_since, users.id, users.public_id, users.email, users.name, users.avatar_url, users.locale, users.timezone, users.created_at, users.personal_space_id
+SELECT space_members.role, space_members.created_at AS member_since, users.id, users.public_id, users.email, users.name, users.avatar_url, users.locale, users.timezone, users.created_at, users.personal_space_id, users.name_edited
 FROM space_members
 JOIN users ON users.id = space_members.user_id
 WHERE space_members.space_id = ?1
@@ -320,6 +320,7 @@ func (q *Queries) ListSpaceMembers(ctx context.Context, spaceID int64) ([]ListSp
 			&i.User.Timezone,
 			&i.User.CreatedAt,
 			&i.User.PersonalSpaceID,
+			&i.User.NameEdited,
 		); err != nil {
 			return nil, err
 		}

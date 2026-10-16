@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -271,5 +272,34 @@ func TestAdminEmailBootstrapsAClosedInstance(t *testing.T) {
 	}
 	if sent != 1 {
 		t.Errorf("no magic link for the admin address, sent = %d", sent)
+	}
+}
+
+// TestRenamedAccountKeepsItsName: a name chosen on the account page is
+// not overwritten by the provider's at the next sign-in.
+func TestRenamedAccountKeepsItsName(t *testing.T) {
+	ctx, s := newTestService(t, true, nil)
+	u, err := s.Complete(ctx, google("g-7", "alice@example.com"), Defaults{Locale: "en"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.UpdateSettings(ctx, u.ID, "  ", "fr"); !errors.Is(err, ErrNameRequired) {
+		t.Errorf("blank name: %v, want ErrNameRequired", err)
+	}
+	if err := s.UpdateSettings(ctx, u.ID, strings.Repeat("é", 101), "fr"); !errors.Is(err, ErrNameTooLong) {
+		t.Errorf("101-character name: %v, want ErrNameTooLong", err)
+	}
+	if err := s.UpdateSettings(ctx, u.ID, "Alice", "xx"); !errors.Is(err, ErrBadLocale) {
+		t.Errorf("unknown language: %v, want ErrBadLocale", err)
+	}
+	if err := s.UpdateSettings(ctx, u.ID, "Alice L.", "fr"); err != nil {
+		t.Fatalf("UpdateSettings: %v", err)
+	}
+	again, err := s.Complete(ctx, google("g-7", "alice@example.com"), Defaults{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.Name != "Alice L." || again.Locale != "fr" {
+		t.Errorf("after sign-in: name %q locale %q, want the account's own", again.Name, again.Locale)
 	}
 }

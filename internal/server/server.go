@@ -135,6 +135,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /lang", s.h.SetLanguage)
 	mux.HandleFunc("POST /theme", s.h.SetTheme)
 	mux.HandleFunc("GET /account", s.h.ShowAccount)
+	mux.HandleFunc("POST /account", s.h.CSRF(s.h.UpdateAccount))
 	mux.HandleFunc("POST /account/delete", s.h.CSRF(s.h.DeleteAccount))
 
 	// Instance control (gated on QUORUM_ADMIN_EMAILS).
@@ -156,6 +157,7 @@ func (s *Server) Handler() http.Handler {
 		// wire; outside the session store, which buffers the body.
 		compress,
 		s.sessions.LoadAndSave,
+		s.h.UserCache,
 	)
 }
 

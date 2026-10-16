@@ -102,7 +102,7 @@ func (q *Queries) CreateSpaceMember(ctx context.Context, arg CreateSpaceMemberPa
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (public_id, email, name, avatar_url, locale, timezone, created_at)
 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-RETURNING id, public_id, email, name, avatar_url, locale, timezone, created_at, personal_space_id
+RETURNING id, public_id, email, name, avatar_url, locale, timezone, created_at, personal_space_id, name_edited
 `
 
 type CreateUserParams struct {
@@ -136,6 +136,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.Timezone,
 		&i.CreatedAt,
 		&i.PersonalSpaceID,
+		&i.NameEdited,
 	)
 	return i, err
 }
@@ -163,7 +164,7 @@ func (q *Queries) GetIdentity(ctx context.Context, arg GetIdentityParams) (Ident
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, public_id, email, name, avatar_url, locale, timezone, created_at, personal_space_id FROM users WHERE email = ?1
+SELECT id, public_id, email, name, avatar_url, locale, timezone, created_at, personal_space_id, name_edited FROM users WHERE email = ?1
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -179,12 +180,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.Timezone,
 		&i.CreatedAt,
 		&i.PersonalSpaceID,
+		&i.NameEdited,
 	)
 	return i, err
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, public_id, email, name, avatar_url, locale, timezone, created_at, personal_space_id FROM users WHERE id = ?1
+SELECT id, public_id, email, name, avatar_url, locale, timezone, created_at, personal_space_id, name_edited FROM users WHERE id = ?1
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
@@ -200,6 +202,7 @@ func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
 		&i.Timezone,
 		&i.CreatedAt,
 		&i.PersonalSpaceID,
+		&i.NameEdited,
 	)
 	return i, err
 }
@@ -230,5 +233,20 @@ type UpdateUserProfileParams struct {
 
 func (q *Queries) UpdateUserProfile(ctx context.Context, arg UpdateUserProfileParams) error {
 	_, err := q.db.ExecContext(ctx, updateUserProfile, arg.Name, arg.AvatarUrl, arg.ID)
+	return err
+}
+
+const updateUserSettings = `-- name: UpdateUserSettings :exec
+UPDATE users SET name = ?1, locale = ?2, name_edited = 1 WHERE id = ?3
+`
+
+type UpdateUserSettingsParams struct {
+	Name   string
+	Locale string
+	ID     int64
+}
+
+func (q *Queries) UpdateUserSettings(ctx context.Context, arg UpdateUserSettingsParams) error {
+	_, err := q.db.ExecContext(ctx, updateUserSettings, arg.Name, arg.Locale, arg.ID)
 	return err
 }

@@ -12,6 +12,9 @@ SELECT * FROM users WHERE email = @email;
 -- name: SetUserPersonalSpace :exec
 UPDATE users SET personal_space_id = @personal_space_id WHERE id = @id;
 
+-- name: UpdateUserSettings :exec
+UPDATE users SET name = @name, locale = @locale, name_edited = 1 WHERE id = @id;
+
 -- name: UpdateUserProfile :exec
 UPDATE users SET name = @name, avatar_url = @avatar_url WHERE id = @id;
 

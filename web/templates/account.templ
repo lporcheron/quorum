@@ -7,8 +7,29 @@ import (
 
 // AccountProps feeds the account page.
 type AccountProps struct {
-	Loc  *i18n.Locale
-	User *auth.User
+	Loc     *i18n.Locale
+	User    *auth.User
+	Locales []string
+	Saved   bool
+	// Draft and Error echo a refused edit.
+	Draft *auth.User
+	Error string
+}
+
+func (p AccountProps) form() *auth.User {
+	if p.Draft != nil {
+		return p.Draft
+	}
+	return p.User
+}
+
+// languageName names a language in itself, as the footer switcher does.
+func languageName(lang string) string {
+	switch lang {
+	case "fr":
+		return "Français"
+	}
+	return "English"
 }
 
 templ AccountPage(p AccountProps) {
@@ -16,17 +37,35 @@ templ AccountPage(p AccountProps) {
 		<div class="mx-auto max-w-xl">
 			<h1 class="mt-10 font-display text-3xl font-semibold">{ p.Loc.T("account.heading") }</h1>
 
+			if p.Saved {
+				<p role="status" class="notice mt-6">{ p.Loc.T("admin.saved") }</p>
+			}
 			<section class="panel mt-6">
-				<dl class="space-y-2 text-sm">
+				<form method="post" action="/account" class="space-y-4">
+					@csrfField()
+					if p.Error != "" {
+						<p class="error" role="alert" id="account-error">{ p.Error }</p>
+					}
+					<label class="block">
+						<span class="lbl">{ p.Loc.T("account.name_label") }</span>
+						<input class="field w-full" type="text" name="name" required maxlength="100" autocomplete="name" value={ p.form().Name } { fieldAttrs(p.Error != "", "account-error", "account-name-help")... }/>
+						<span class="mt-1 block text-xs text-ink/70" id="account-name-help">{ p.Loc.T("account.name_help") }</span>
+					</label>
+					<label class="block">
+						<span class="lbl">{ p.Loc.T("account.locale_label") }</span>
+						<select class="field" name="locale">
+							for _, l := range p.Locales {
+								<option value={ l } lang={ l } selected?={ l == p.form().Locale }>{ languageName(l) }</option>
+							}
+						</select>
+						<span class="mt-1 block text-xs text-ink/70">{ p.Loc.T("account.locale_help") }</span>
+					</label>
 					<div>
-						<dt class="lbl">{ p.Loc.T("vote.name_label") }</dt>
-						<dd>{ p.User.Name }</dd>
+						<span class="lbl">{ p.Loc.T("vote.email_label") }</span>
+						<p class="font-mono text-sm">{ p.User.Email }</p>
 					</div>
-					<div>
-						<dt class="lbl">{ p.Loc.T("vote.email_label") }</dt>
-						<dd class="font-mono">{ p.User.Email }</dd>
-					</div>
-				</dl>
+					<button class="btn" type="submit">{ p.Loc.T("admin.save") }</button>
+				</form>
 			</section>
 
 			<section class="panel panel-danger mt-6">

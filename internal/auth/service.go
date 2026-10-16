@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"net/mail"
+	"slices"
 	"strings"
 	"time"
 
@@ -27,6 +28,9 @@ var (
 	ErrEmailUnverified     = errors.New("provider did not assert a verified email")
 	ErrInvalidToken        = errors.New("invalid or expired login token")
 	ErrNotFound            = errors.New("not found")
+	ErrNameRequired        = errors.New("display name required")
+	ErrNameTooLong         = errors.New("display name too long")
+	ErrBadLocale           = errors.New("unsupported language")
 )
 
 // User is the signed-in account.
@@ -256,7 +260,10 @@ func (s *Service) register(ctx context.Context, login Login, d Defaults) (User, 
 // refreshProfile keeps name/avatar current on returning sign-ins.
 func (s *Service) refreshProfile(ctx context.Context, urow sqlite.User, login Login) error {
 	name := strings.TrimSpace(login.Name)
-	if name == "" || (name == urow.Name && login.AvatarURL == urow.AvatarUrl.String) {
+	if urow.NameEdited != 0 || name == "" {
+		name = urow.Name // a name the user chose outranks the provider's
+	}
+	if name == urow.Name && login.AvatarURL == urow.AvatarUrl.String {
 		return nil
 	}
 	err := s.store.UpdateUserProfile(ctx, sqlite.UpdateUserProfileParams{
@@ -264,6 +271,30 @@ func (s *Service) refreshProfile(ctx context.Context, urow sqlite.User, login Lo
 	})
 	if err != nil {
 		return fmt.Errorf("refresh profile: %w", err)
+	}
+	return nil
+}
+
+// Locales are the languages an account can choose.
+var Locales = []string{"en", "fr"}
+
+// UpdateSettings saves what the account page edits: the display name
+// shown on votes and comments, and the language of the interface and
+// of the emails the account receives. A name set here survives later
+// sign-ins.
+func (s *Service) UpdateSettings(ctx context.Context, userID int64, name, locale string) error {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return ErrNameRequired
+	}
+	if len([]rune(name)) > 100 {
+		return ErrNameTooLong
+	}
+	if !slices.Contains(Locales, locale) {
+		return ErrBadLocale
+	}
+	if err := s.store.UpdateUserSettings(ctx, sqlite.UpdateUserSettingsParams{ID: userID, Name: name, Locale: locale}); err != nil {
+		return fmt.Errorf("update settings: %w", err)
 	}
 	return nil
 }

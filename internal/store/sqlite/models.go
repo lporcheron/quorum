@@ -145,6 +145,7 @@ type User struct {
 	Timezone        string
 	CreatedAt       string
 	PersonalSpaceID sql.NullInt64
+	NameEdited      int64
 }
 
 type Vote struct {

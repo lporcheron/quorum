@@ -223,7 +223,7 @@ func (q *Queries) ListPollsNeedingReminder(ctx context.Context, arg ListPollsNee
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, public_id, email, name, avatar_url, locale, timezone, created_at, personal_space_id FROM users ORDER BY created_at DESC, id DESC LIMIT ?1
+SELECT id, public_id, email, name, avatar_url, locale, timezone, created_at, personal_space_id, name_edited FROM users ORDER BY created_at DESC, id DESC LIMIT ?1
 `
 
 func (q *Queries) ListUsers(ctx context.Context, maxRows int64) ([]User, error) {
@@ -245,6 +245,7 @@ func (q *Queries) ListUsers(ctx context.Context, maxRows int64) ([]User, error) 
 			&i.Timezone,
 			&i.CreatedAt,
 			&i.PersonalSpaceID,
+			&i.NameEdited,
 		); err != nil {
 			return nil, err
 		}
