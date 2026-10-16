@@ -198,9 +198,6 @@ other = "Supprimer"
 
 # ---- Admin ----
 
-[admin.heading]
-other = "Piloter ce sondage"
-
 [admin.new_banner_title]
 other = "Votre sondage est en ligne."
 
@@ -237,9 +234,6 @@ other = "Enregistrer les modifications"
 [admin.saved]
 other = "Modifications enregistrées."
 
-[admin.options_heading]
-other = "Options"
-
 
 [admin.delete_option]
 other = "Supprimer"
@@ -253,20 +247,29 @@ other = "Ajouter ces options"
 [admin.participants_heading]
 other = "Participants"
 
-[admin.no_participants]
-other = "Personne n'a encore voté."
-
 [admin.remove_participant]
 other = "Retirer"
 
 [admin.comments_heading]
 other = "Commentaires"
 
+[admin.live_state]
+other = "Le vote est ouvert."
+
+[admin.pick_heading]
+other = "Choisir la date"
+
+[admin.dates_heading]
+other = "Dates"
+
+[admin.pick_date]
+other = "Choisir cette date"
+
 [admin.pause]
 other = "Mettre le vote en pause"
 
 [admin.resume]
-other = "Rouvrir le vote"
+other = "Reprendre le vote"
 
 [admin.paused_state]
 other = "Le vote est en pause."
@@ -610,11 +613,8 @@ other = "La rétention doit être comprise entre 0 et 3650 jours."
 
 # ---- M4: finalize, calendar, notification emails ----
 
-[admin.finalize]
-other = "Finaliser"
-
 [admin.finalize_confirm]
-other = "Arrêter le sondage sur cette date ? Chaque participant avec un email reçoit l'invitation."
+other = "Retenir cette date et clore le sondage ? Chaque participant avec un email reçoit l'invitation."
 
 [admin.finalized_banner]
 other = "Date retenue :"
@@ -876,7 +876,7 @@ other = "Créer un nouveau lien admin ? L'actuel cessera de fonctionner."
 other = "Annuler cet événement ? Tous ceux qui ont reçu l'invitation recevront une annulation."
 
 [admin.finalize_confirm_nomail]
-other = "Clore le sondage sur cette date ? Le vote s'arrête et la date s'affiche sur la page du sondage."
+other = "Retenir cette date et clore le sondage ? Le vote s'arrête et la date s'affiche sur la page du sondage."
 
 [space.confirm_remove]
 other = "Retirer ce membre de l'espace ?"

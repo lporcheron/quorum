@@ -30,10 +30,21 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 		if a.Saved {
 			<p role="status" class="notice mt-6">{ a.Loc.T("admin.saved") }</p>
 		}
-		<div class="mt-8 flex flex-wrap items-baseline justify-between gap-2">
-			<h1 class="font-display text-3xl font-semibold tracking-tight">{ a.Poll.Title }</h1>
-			<span class="text-sm text-ink/70">{ a.Loc.T("admin.heading") }</span>
-		</div>
+		<h1 class="mt-8 font-display text-3xl font-semibold tracking-tight">{ a.Poll.Title }</h1>
+		if a.Poll.Status == poll.StatusLive || a.Poll.Status == poll.StatusPaused {
+			<form method="post" action={ templ.URL(a.adminPath("/status")) } class="mt-2 flex flex-wrap items-center gap-3 text-sm">
+				@csrfField()
+				if a.Poll.Status == poll.StatusPaused {
+					<span class="font-semibold">{ a.Loc.T("admin.paused_state") }</span>
+					<input type="hidden" name="action" value="resume"/>
+					<button class="btn btn-sm" type="submit">{ a.Loc.T("admin.resume") }</button>
+				} else {
+					<span class="font-semibold">{ a.Loc.T("admin.live_state") }</span>
+					<input type="hidden" name="action" value="pause"/>
+					<button class="btn btn-sm" type="submit">{ a.Loc.T("admin.pause") }</button>
+				}
+			</form>
+		}
 		if a.Poll.Status == poll.StatusFinalized {
 			<div class="banner mt-6">
 				<p>
@@ -80,26 +91,10 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				</div>
 				@mobileBreakdown(grid)
 			}
-		</section>
-		<section class="panel mt-6">
-			<h2 class="panel-title">
-				if a.Poll.Status == poll.StatusPaused {
-					{ a.Loc.T("admin.paused_state") }
-				} else {
-					{ a.Loc.T("admin.options_heading") }
-				}
-			</h2>
-			if a.Poll.Status == poll.StatusLive || a.Poll.Status == poll.StatusPaused {
-				<form method="post" action={ templ.URL(a.adminPath("/status")) } class="mt-2">
-					@csrfField()
-					if a.Poll.Status == poll.StatusPaused {
-						<input type="hidden" name="action" value="resume"/>
-						<button class="btn btn-sm" type="submit">{ a.Loc.T("admin.resume") }</button>
-					} else {
-						<input type="hidden" name="action" value="pause"/>
-						<button class="btn btn-sm" type="submit">{ a.Loc.T("admin.pause") }</button>
-					}
-				</form>
+			if !a.Poll.Decided() {
+				<h3 class="mt-6 font-semibold">{ a.Loc.T("admin.pick_heading") }</h3>
+			} else {
+				<h3 class="mt-6 font-semibold">{ a.Loc.T("admin.dates_heading") }</h3>
 			}
 			if a.Poll.Kind == poll.KindTimed {
 				<p class="mt-2 text-xs text-ink/70">{ a.Loc.TD("admin.times_in", map[string]any{"Zone": grid.TZName}) }</p>
@@ -124,7 +119,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 							<form method="post" action={ templ.URL(a.adminPath("/finalize")) }>
 								@csrfField()
 								<input type="hidden" name="option_id" value={ itoa(o.ID) }/>
-								<button class={ "btn btn-sm", templ.KV("btn-primary", a.View.Tallies[i].Winner) } type="submit" data-confirm={ a.finalizeConfirm() }>{ a.Loc.T("admin.finalize") }</button>
+								<button class={ "btn btn-sm", templ.KV("btn-primary", a.View.Tallies[i].Winner) } type="submit" data-confirm={ a.finalizeConfirm() }>{ a.Loc.T("admin.pick_date") }</button>
 							</form>
 						}
 						if !a.Poll.Decided() {
@@ -185,11 +180,9 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 		} else if a.User != nil && a.Poll.CreatedByUserID == a.User.ID {
 			<p role="status" class="notice mt-6">{ a.Loc.T("claim.owned") }</p>
 		}
-		<section class="panel mt-6">
-			<h2 class="panel-title">{ a.Loc.T("admin.participants_heading") }</h2>
-			if len(a.View.Participants) == 0 {
-				<p class="mt-2 text-sm text-ink/70">{ a.Loc.T("admin.no_participants") }</p>
-			} else {
+		if len(a.View.Participants) > 0 {
+			<section class="panel mt-6">
+				<h2 class="panel-title">{ a.Loc.T("admin.participants_heading") }</h2>
 				<ul class="mt-2 divide-y divide-ink/10 border-y border-ink/15">
 					for _, pa := range a.View.Participants {
 						<li class="flex items-center justify-between gap-3 py-2 text-sm">
@@ -206,9 +199,8 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 						</li>
 					}
 				</ul>
-			}
-		</section>
-
+			</section>
+		}
 		if a.Poll.AllowComments && len(a.View.Comments) > 0 {
 			<section class="panel mt-6">
 				<h2 class="panel-title">{ a.Loc.T("admin.comments_heading") }</h2>
@@ -227,7 +219,6 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				</ul>
 			</section>
 		}
-
 		<section class="panel mt-6">
 			<h2 class="panel-title">{ a.Loc.T("admin.details_heading") }</h2>
 			<form method="post" action={ templ.URL(a.adminPath("")) } class="mt-3 space-y-4">
@@ -271,7 +262,6 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				<button class="btn" type="submit">{ a.Loc.T("admin.save") }</button>
 			</form>
 		</section>
-
 		<section class="panel panel-danger mt-6">
 			<h2 class="panel-title">{ a.Loc.T("admin.danger_heading") }</h2>
 			<div class="mt-3 space-y-4 text-sm">

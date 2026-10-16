@@ -198,9 +198,6 @@ other = "Delete"
 
 # ---- Admin ----
 
-[admin.heading]
-other = "Run this poll"
-
 [admin.new_banner_title]
 other = "Your poll is live."
 
@@ -237,9 +234,6 @@ other = "Save changes"
 [admin.saved]
 other = "Changes saved."
 
-[admin.options_heading]
-other = "Options"
-
 
 [admin.delete_option]
 other = "Delete"
@@ -253,14 +247,23 @@ other = "Add these options"
 [admin.participants_heading]
 other = "Participants"
 
-[admin.no_participants]
-other = "Nobody voted yet."
-
 [admin.remove_participant]
 other = "Remove"
 
 [admin.comments_heading]
 other = "Comments"
+
+[admin.live_state]
+other = "Voting is open."
+
+[admin.pick_heading]
+other = "Pick the date"
+
+[admin.dates_heading]
+other = "Dates"
+
+[admin.pick_date]
+other = "Pick this date"
 
 [admin.pause]
 other = "Pause voting"
@@ -610,11 +613,8 @@ other = "Retention must be between 0 and 3650 days."
 
 # ---- M4: finalize, calendar, notification emails ----
 
-[admin.finalize]
-other = "Finalize"
-
 [admin.finalize_confirm]
-other = "Close the poll on this date? Every participant with an email receives the invitation."
+other = "Pick this date and close the poll? Every participant with an email receives the invitation."
 
 [admin.finalized_banner]
 other = "Final date:"
@@ -876,7 +876,7 @@ other = "Make a new admin link? The current one stops working."
 other = "Cancel this event? Everyone who got the invitation receives a cancellation."
 
 [admin.finalize_confirm_nomail]
-other = "Close the poll on this date? Voting stops and the date shows on the poll page."
+other = "Pick this date and close the poll? Voting stops and the date shows on the poll page."
 
 [space.confirm_remove]
 other = "Remove this member from the space?"
