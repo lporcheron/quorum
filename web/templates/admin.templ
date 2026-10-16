@@ -162,7 +162,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				</details>
 			}
 		</section>
-		if !a.Poll.Claimed() {
+		if !a.Poll.Claimed() && (a.User != nil || signInAvailable(ctx)) {
 			<section class="panel mt-6">
 				<h2 class="panel-title">{ a.Loc.T("claim.heading") }</h2>
 				<p class="mt-1 text-sm text-ink/70">{ a.Loc.T("claim.body") }</p>

@@ -384,6 +384,9 @@ other = "New accounts are closed on this instance. Sign in with an account that 
 [login.continue_with]
 other = "Continue with"
 
+[login.email_heading_only]
+other = "Get a sign-in link by email"
+
 [login.email_heading]
 other = "Or get a sign-in link by email"
 
@@ -399,11 +402,8 @@ other = "Check your inbox."
 [login.email_sent_body]
 other = "If this address can sign in here, a link is on its way. It works once, for 15 minutes."
 
-[login.email_disabled]
-other = "This instance has no email server configured, so sign-in links are unavailable. Use one of the buttons above."
-
 [login.no_methods]
-other = "No sign-in method is configured on this instance."
+other = "No sign-in method is set up on this instance yet. Its administrator can add an identity provider or an email server."
 
 [login.magic_subject]
 other = "Your sign-in link — Quorum"

@@ -60,8 +60,12 @@ templ LoginPage(p LoginProps) {
 					}
 				</div>
 			}
-			<h2 class="mt-8 font-display text-lg font-semibold">{ p.Loc.T("login.email_heading") }</h2>
 			if p.MailEnabled {
+				if len(p.Providers) > 0 {
+					<h2 class="mt-8 font-display text-lg font-semibold">{ p.Loc.T("login.email_heading") }</h2>
+				} else {
+					<h2 class="mt-8 font-display text-lg font-semibold">{ p.Loc.T("login.email_heading_only") }</h2>
+				}
 				<form method="post" action="/auth/email" class="mt-3 space-y-3">
 					<input type="hidden" name="next" value={ p.Next }/>
 					<label class="block">
@@ -70,8 +74,6 @@ templ LoginPage(p LoginProps) {
 					</label>
 					<button class="btn btn-primary" type="submit">{ p.Loc.T("login.email_submit") }</button>
 				</form>
-			} else {
-				<p class="mt-3 text-sm text-ink/70">{ p.Loc.T("login.email_disabled") }</p>
 			}
 		</div>
 	}

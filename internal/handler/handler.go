@@ -300,7 +300,8 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, status int, c t
 	// WriteHeader: scs commits the session with the response headers.
 	user := h.currentUser(r)
 	isAdmin := user != nil && h.adminEmails[user.Email]
-	ctx := templates.WithChrome(r.Context(), h.settings.InstanceName(r.Context()), r.URL.RequestURI(), h.csrfToken(r), isAdmin, h.theme(r))
+	ctx := templates.WithChrome(r.Context(), h.settings.InstanceName(r.Context()), r.URL.RequestURI(), h.csrfToken(r), isAdmin, h.theme(r),
+		len(h.providers) > 0 || h.mailer.Enabled())
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
 	if err := c.Render(ctx, w); err != nil {

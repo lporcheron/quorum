@@ -384,6 +384,9 @@ other = "Les nouveaux comptes sont fermés sur cette instance. Connectez-vous av
 [login.continue_with]
 other = "Continuer avec"
 
+[login.email_heading_only]
+other = "Recevoir un lien de connexion par email"
+
 [login.email_heading]
 other = "Ou recevez un lien de connexion par email"
 
@@ -399,11 +402,8 @@ other = "Vérifiez votre boîte mail."
 [login.email_sent_body]
 other = "Si cette adresse peut se connecter ici, un lien est en route. Il fonctionne une fois, pendant 15 minutes."
 
-[login.email_disabled]
-other = "Cette instance n'a pas de serveur email configuré : les liens de connexion sont indisponibles. Utilisez l'un des boutons ci-dessus."
-
 [login.no_methods]
-other = "Aucune méthode de connexion n'est configurée sur cette instance."
+other = "Aucune méthode de connexion n'est encore configurée sur cette instance. Son administrateur peut ajouter un fournisseur d'identité ou un serveur email."
 
 [login.magic_subject]
 other = "Votre lien de connexion — Quorum"

@@ -83,7 +83,7 @@ templ layoutWithMeta(loc *i18n.Locale, title string, user *auth.User, meta templ
 									</form>
 								</div>
 							</details>
-						} else {
+						} else if signInAvailable(ctx) {
 							<a href="/login" class="underline">{ loc.T("nav.login") }</a>
 						}
 					</nav>
