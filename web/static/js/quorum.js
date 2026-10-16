@@ -121,8 +121,10 @@
 		}
 	}
 
-	// First visit to a poll: switch the grid to the browser zone.
-	(() => {
+	// First visit to a poll: switch the grid to the browser zone. htmx
+	// binds hx-trigger on DOMContentLoaded; registering after it means
+	// the synthetic change below finds the listener in place.
+	on("DOMContentLoaded", () => {
 		var select = $("#grid select[data-tz-select]");
 		if (!select || !browserTZ || /(^|; )quorum_tz=/.test(document.cookie) || new URLSearchParams(location.search).has("tz")) return;
 		document.cookie = "quorum_tz=" + browserTZ + "; path=/; max-age=31536000; samesite=lax";
@@ -131,7 +133,7 @@
 			select.value = browserTZ;
 			select.dispatchEvent(new Event("change", { bubbles: true }));
 		}
-	})();
+	});
 
 	// A zone switch re-renders the vote form: carry the ballot over.
 	var draft = null;
