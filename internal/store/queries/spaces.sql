@@ -42,6 +42,10 @@ RETURNING *;
 -- name: GetSpaceInvitationByTokenHash :one
 SELECT * FROM space_invitations WHERE token_hash = @token_hash;
 
+-- name: CountPendingInvitationsForEmail :one
+SELECT CAST(COUNT(*) AS INTEGER) AS pending FROM space_invitations
+WHERE email = @email AND expires_at > @now;
+
 -- name: ListSpaceInvitations :many
 SELECT * FROM space_invitations WHERE space_id = @space_id ORDER BY created_at, id;
 

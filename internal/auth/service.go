@@ -55,6 +55,10 @@ type Policy struct {
 	// AdminEmails open an account whatever the fields above say; see
 	// registrationAllowed.
 	AdminEmails []string
+	// Invited reports whether an address holds a pending space
+	// invitation, which opens an account while registrations are
+	// closed. The answer belongs to internal/space; nil means never.
+	Invited func(ctx context.Context, email string) (bool, error)
 }
 
 // Service owns accounts, identities and login tokens.
@@ -73,6 +77,9 @@ func NewService(st *store.Store, now func() time.Time, p Policy) *Service {
 	if p.RegistrationsOpen == nil {
 		p.RegistrationsOpen = func(context.Context) bool { return true }
 	}
+	if p.Invited == nil {
+		p.Invited = func(context.Context, string) (bool, error) { return false, nil }
+	}
 	admins := make(map[string]bool, len(p.AdminEmails))
 	for _, e := range p.AdminEmails {
 		admins[strings.ToLower(strings.TrimSpace(e))] = true
@@ -82,6 +89,11 @@ func NewService(st *store.Store, now func() time.Time, p Policy) *Service {
 
 // registrationAllowed reports why email may not open an account on this
 // instance, or nil.
+//
+// Closed registrations do not stop an address with a pending space
+// invitation: inviting someone is the explicit decision closing the
+// door is meant to require. The domain allowlist and the sign-up
+// provider list still apply.
 //
 // An address listed in QUORUM_ADMIN_EMAILS always may. That list comes
 // from the environment, not from the database, and it only grants the
@@ -95,7 +107,13 @@ func (s *Service) registrationAllowed(ctx context.Context, provider, email strin
 		return nil
 	}
 	if !s.policy.RegistrationsOpen(ctx) {
-		return ErrRegistrationsClosed
+		invited, err := s.policy.Invited(ctx, email)
+		if err != nil {
+			return fmt.Errorf("check invitations: %w", err)
+		}
+		if !invited {
+			return ErrRegistrationsClosed
+		}
 	}
 	if !s.providerAllowed(provider) {
 		return ErrSignupProvider

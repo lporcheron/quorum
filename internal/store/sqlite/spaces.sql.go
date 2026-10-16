@@ -10,6 +10,23 @@ import (
 	"database/sql"
 )
 
+const countPendingInvitationsForEmail = `-- name: CountPendingInvitationsForEmail :one
+SELECT CAST(COUNT(*) AS INTEGER) AS pending FROM space_invitations
+WHERE email = ?1 AND expires_at > ?2
+`
+
+type CountPendingInvitationsForEmailParams struct {
+	Email string
+	Now   string
+}
+
+func (q *Queries) CountPendingInvitationsForEmail(ctx context.Context, arg CountPendingInvitationsForEmailParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countPendingInvitationsForEmail, arg.Email, arg.Now)
+	var pending int64
+	err := row.Scan(&pending)
+	return pending, err
+}
+
 const createSpaceInvitation = `-- name: CreateSpaceInvitation :one
 INSERT INTO space_invitations (space_id, email, role, token_hash, invited_by_user_id, expires_at, created_at)
 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)

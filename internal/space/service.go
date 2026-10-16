@@ -183,6 +183,20 @@ func (s *Service) Members(ctx context.Context, sp Space, actorID int64) ([]Membe
 }
 
 // Invitations lists pending invitations (admin+).
+// HasPendingInvitation reports whether email holds an unexpired
+// invitation to any space. It is what lets an invited address create
+// its account while registrations are closed (auth.Policy.Invited).
+func (s *Service) HasPendingInvitation(ctx context.Context, email string) (bool, error) {
+	n, err := s.store.CountPendingInvitationsForEmail(ctx, sqlite.CountPendingInvitationsForEmailParams{
+		Email: strings.ToLower(strings.TrimSpace(email)),
+		Now:   store.FormatTime(s.now()),
+	})
+	if err != nil {
+		return false, fmt.Errorf("count invitations: %w", err)
+	}
+	return n > 0, nil
+}
+
 func (s *Service) Invitations(ctx context.Context, sp Space, actorID int64) ([]Invitation, error) {
 	if _, err := s.Require(ctx, sp.ID, actorID, RoleAdmin); err != nil {
 		return nil, err

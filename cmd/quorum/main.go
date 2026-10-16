@@ -101,6 +101,7 @@ func run(ctx context.Context, getenv func(string) string, logOut io.Writer) erro
 	polls := poll.NewService(st, nil)
 	spaces := space.NewService(st, nil)
 	authsvc := auth.NewService(st, nil, auth.Policy{
+		Invited:           spaces.HasPendingInvitation,
 		RegistrationsOpen: settings.RegistrationsOpen,
 		AllowedDomains:    cfg.EmailAllowedDomains,
 		SignupProviders:   cfg.SignupProviders,

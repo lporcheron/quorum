@@ -234,3 +234,48 @@ func TestDeleteAccountUnknownUser(t *testing.T) {
 		t.Errorf("err = %v, want ErrNotFound", err)
 	}
 }
+
+// TestInvitationOpensAClosedInstance: with registrations closed, an
+// address holding a pending space invitation may still create its
+// account — otherwise the invitation is useless on exactly the kind of
+// instance that closes registrations. Once it expires, the door closes.
+func TestInvitationOpensAClosedInstance(t *testing.T) {
+	ctx := context.Background()
+	_, st := storetest.Open(t)
+	now := testNow
+	clock := func() time.Time { return now }
+	open := true
+	spaces := space.NewService(st, clock)
+	users := NewService(st, clock, Policy{
+		RegistrationsOpen: func(context.Context) bool { return open },
+		Invited:           spaces.HasPendingInvitation,
+	})
+
+	owner, err := users.Complete(ctx, Login{Provider: "test", Subject: "owner", Email: "owner@example.com", EmailVerified: true}, Defaults{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	team, err := spaces.Create(ctx, owner.ID, "Team")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := spaces.Invite(ctx, team, owner.ID, "invited@example.com", space.RoleMember); err != nil {
+		t.Fatal(err)
+	}
+	open = false
+
+	if _, err := users.Complete(ctx, Login{Provider: "test", Subject: "stranger", Email: "stranger@example.com", EmailVerified: true}, Defaults{}); !errors.Is(err, ErrRegistrationsClosed) {
+		t.Errorf("uninvited sign-up on a closed instance: %v, want ErrRegistrationsClosed", err)
+	}
+	if _, err := users.Complete(ctx, Login{Provider: "test", Subject: "invited", Email: "invited@example.com", EmailVerified: true}, Defaults{}); err != nil {
+		t.Errorf("invited sign-up on a closed instance: %v", err)
+	}
+
+	if _, err := spaces.Invite(ctx, team, owner.ID, "late@example.com", space.RoleMember); err != nil {
+		t.Fatal(err)
+	}
+	now = now.AddDate(0, 1, 0)
+	if _, err := users.Complete(ctx, Login{Provider: "test", Subject: "late", Email: "late@example.com", EmailVerified: true}, Defaults{}); !errors.Is(err, ErrRegistrationsClosed) {
+		t.Errorf("sign-up on an expired invitation: %v, want ErrRegistrationsClosed", err)
+	}
+}
