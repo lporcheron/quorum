@@ -270,14 +270,19 @@
 		if (b && !b.disabled) b.focus();
 	}
 	function month(y, m) { cursor = new Date(y, m, 1); renderCalendar(); }
+	// Re-renders rebuild the controls: put focus back on the equivalent.
+	function refocus(key) {
+		var n = $('[data-k="' + key + '"]', form);
+		if (n) n.focus();
+	}
 
 	function renderCalendar() {
 		calRoot.textContent = "";
 		var head = el("div", { "class": "cal-head" });
-		var prev = el("button", { type: "button", "class": "cal-nav", "aria-label": L("prev") }, "‹");
-		var next = el("button", { type: "button", "class": "cal-nav", "aria-label": L("next") }, "›");
-		prev.onclick = () => { month(cursor.getFullYear(), cursor.getMonth() - 1); };
-		next.onclick = () => { month(cursor.getFullYear(), cursor.getMonth() + 1); };
+		var prev = el("button", { type: "button", "class": "cal-nav", "aria-label": L("prev"), "data-k": "prev" }, "‹");
+		var next = el("button", { type: "button", "class": "cal-nav", "aria-label": L("next"), "data-k": "next" }, "›");
+		prev.onclick = () => { month(cursor.getFullYear(), cursor.getMonth() - 1); refocus("prev"); };
+		next.onclick = () => { month(cursor.getFullYear(), cursor.getMonth() + 1); refocus("next"); };
 		head.appendChild(prev);
 		head.appendChild(el("span", { "class": "cal-title", "aria-live": "polite" }, monthFmt.format(cursor)));
 		head.appendChild(next);
@@ -324,21 +329,23 @@
 	});
 
 	function slotRow(ds, slot, idx) {
-		var row = el("div", { "class": "slot-row" });
-		var start = el("input", { type: "time", "class": "field", value: slot.start, "aria-label": L("start") });
+		var row = el("div", { "class": "slot-row" }), day = dayFmt.format(new Date(ds + "T00:00:00"));
+		var start = el("input", { type: "time", "class": "field", value: slot.start, "aria-label": L("start") + ", " + day, "data-k": ds + "/" + idx });
 		start.onchange = () => { slot.start = start.value || slot.start; lastSlots = selected[ds]; syncInputs(); };
-		var dur = el("select", { "class": "field", "aria-label": L("duration") });
+		var dur = el("select", { "class": "field", "aria-label": L("duration") + ", " + day });
 		DURATIONS.forEach((m) => {
 			var o = el("option", { value: String(m) }, durLabel(m));
 			o.selected = m === slot.dur;
 			dur.appendChild(o);
 		});
 		dur.onchange = () => { slot.dur = parseInt(dur.value, 10); lastSlots = selected[ds]; syncInputs(); };
-		var rm = el("button", { type: "button", "class": "btn-link text-xs" }, L("remove"));
+		var rm = el("button", { type: "button", "class": "btn-link text-xs", "aria-label": L("remove") + ", " + day + " " + slot.start }, L("remove"));
 		rm.onclick = () => {
 			selected[ds].splice(idx, 1);
-			if (!selected[ds].length) delete selected[ds];
+			var gone = !selected[ds].length;
+			if (gone) delete selected[ds];
 			refresh();
+			if (gone) focusDay(ds); else refocus(ds + "/add");
 		};
 		row.appendChild(start); row.appendChild(dur); row.appendChild(rm);
 		return row;
@@ -352,18 +359,20 @@
 			var box = el("div", { "class": "slot-day" });
 			box.appendChild(el("p", { "class": "slot-date" }, short.format(new Date(ds + "T00:00:00"))));
 			selected[ds].forEach((slot, i) => { box.appendChild(slotRow(ds, slot, i)); });
-			var add = el("button", { type: "button", "class": "btn-link text-xs" }, "+ " + L("add"));
+			var add = el("button", { type: "button", "class": "btn-link text-xs", "data-k": ds + "/add" }, "+ " + L("add"));
 			add.onclick = () => {
 				var prev = selected[ds][selected[ds].length - 1];
 				selected[ds].push({ start: prev ? prev.start : "18:00", dur: prev ? prev.dur : 60 });
 				refresh();
+				refocus(ds + "/" + (selected[ds].length - 1));
 			};
 			box.appendChild(add);
 			if (di === 0 && dates.length > 1) {
-				var copy = el("button", { type: "button", "class": "btn-link text-xs" }, L("copy"));
+				var copy = el("button", { type: "button", "class": "btn-link text-xs", "data-k": "copy" }, L("copy"));
 				copy.onclick = () => {
 					dates.slice(1).forEach((o) => { selected[o] = copySlots(selected[ds]); });
 					refresh();
+					refocus("copy");
 				};
 				box.appendChild(copy);
 			}
