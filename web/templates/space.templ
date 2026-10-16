@@ -43,7 +43,7 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 				<p class="text-sm">{ p.Loc.T("space.invite_link") }</p>
 				<div class="mt-2 flex gap-2">
 					<input class="field flex-1 font-mono text-xs" type="text" readonly value={ p.InviteLink } id="invite-url"/>
-					<button class="btn btn-sm" type="button" data-copy="invite-url" data-copied={ p.Loc.T("admin.copied") }>{ p.Loc.T("admin.copy") }</button>
+					<button class="btn btn-sm" type="button" hidden data-copy="invite-url" data-copied={ p.Loc.T("admin.copied") }>{ p.Loc.T("admin.copy") }</button>
 				</div>
 			</div>
 		}

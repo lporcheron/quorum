@@ -40,6 +40,7 @@ try{if(document.execCommand("copy"))done();}catch(e){}
 if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(input.value).then(done,fallback);
 else fallback();
 });
+$$("[data-copy]").forEach((b)=>{b.hidden=false;});
 if(navigator.share&&window.matchMedia&&matchMedia("(pointer: coarse)").matches){
 $$("[data-share]").forEach((b)=>{b.hidden=false;});
 }

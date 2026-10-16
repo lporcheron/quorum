@@ -50,6 +50,8 @@
 		else fallback();
 	});
 
+	$$("[data-copy]").forEach((b) => { b.hidden = false; });
+
 	// native share sheet, touch devices only
 
 	if (navigator.share && window.matchMedia && matchMedia("(pointer: coarse)").matches) {

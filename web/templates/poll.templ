@@ -39,7 +39,7 @@ templ PollPage(p PollPageProps) {
 				<p class="mt-1 text-sm">{ p.Loc.T("vote.edit_banner_body") }</p>
 				<div class="mt-2 flex gap-2">
 					<input class="field flex-1 font-mono text-xs" type="text" readonly value={ p.EditURL } id="edit-url"/>
-					<button class="btn btn-sm" type="button" data-copy="edit-url" data-copied={ p.Loc.T("admin.copied") }>{ p.Loc.T("admin.copy") }</button>
+					<button class="btn btn-sm" type="button" hidden data-copy="edit-url" data-copied={ p.Loc.T("admin.copied") }>{ p.Loc.T("admin.copy") }</button>
 				</div>
 			</div>
 		}
