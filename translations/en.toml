@@ -779,6 +779,9 @@ other = "Leave your email to get the chosen date in your calendar."
 [vote.remembered]
 other = "You already voted on this poll from this device."
 
+[vote.someone_else]
+other = "Vote as someone else"
+
 [vote.remembered_link]
 other = "Edit my vote"
 

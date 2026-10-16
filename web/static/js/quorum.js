@@ -194,6 +194,14 @@
 		n.textContent = attr(n, "data-l10n") + " ";
 		n.appendChild(el("a", { href: mine.url, "class": "underline" }, attr(n, "data-l10n-link") + " (" + mine.name + ")"));
 		n.hidden = false;
+		// A blank ballot under the notice invites a second row: fold it
+		// away unless it came back refused.
+		var f = $("#vote");
+		if (!f || $(".error", f)) return;
+		var other = el("button", { type: "button", "class": "btn btn-sm mt-6" }, attr(n, "data-l10n-other"));
+		other.onclick = () => { f.hidden = false; other.remove(); var i = $("input[name=name]", f); if (i) i.focus(); };
+		f.hidden = true;
+		f.parentNode.insertBefore(other, f);
 	});
 	on("submit", (ev) => {
 		var id = !ev.defaultPrevented && attr(ev.target, "data-forget-vote");

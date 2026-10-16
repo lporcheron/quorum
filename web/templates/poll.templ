@@ -31,7 +31,7 @@ templ PollPage(p PollPageProps) {
 		if p.Me != nil && p.EditToken != "" {
 			<div hidden data-my-vote={ p.Poll.PublicID } data-url={ p.pollPath("/p/" + p.EditToken) } data-name={ p.Me.Name }></div>
 		} else if p.Me == nil {
-			<p class="notice mt-6" hidden data-remembered-vote={ p.Poll.PublicID } data-l10n={ p.Loc.T("vote.remembered") } data-l10n-link={ p.Loc.T("vote.remembered_link") }></p>
+			<p class="notice mt-6" hidden data-remembered-vote={ p.Poll.PublicID } data-l10n={ p.Loc.T("vote.remembered") } data-l10n-link={ p.Loc.T("vote.remembered_link") } data-l10n-other={ p.Loc.T("vote.someone_else") }></p>
 		}
 		if p.JustJoined && p.EditURL != "" {
 			<div class="banner mt-6">

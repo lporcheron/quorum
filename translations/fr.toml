@@ -779,6 +779,9 @@ other = "Laissez votre email pour recevoir la date retenue dans votre agenda."
 [vote.remembered]
 other = "Vous avez déjà voté sur ce sondage depuis cet appareil."
 
+[vote.someone_else]
+other = "Voter pour quelqu'un d'autre"
+
 [vote.remembered_link]
 other = "Modifier mon vote"
 
