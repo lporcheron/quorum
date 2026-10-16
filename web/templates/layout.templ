@@ -101,6 +101,9 @@ templ layoutWithMeta(loc *i18n.Locale, title string, user *auth.User, meta templ
 					}
 					<nav aria-label={ loc.T("footer.language") }>
 						<form method="post" action="/lang" class="flex items-center gap-3">
+							if user != nil {
+								@csrfField()
+							}
 							<input type="hidden" name="next" value={ currentPath(ctx) }/>
 							if loc.Lang == "en" {
 								<span class="font-semibold text-ink" lang="en" aria-current="true">English</span>

@@ -138,3 +138,23 @@ func TestNotificationMute(t *testing.T) {
 		return false
 	})
 }
+
+// TestLanguageFollowsTheAccount: signed in, the footer switch changes
+// the account's language, which every device then uses — a stale
+// cookie elsewhere does not win. A forged switch is refused.
+func TestLanguageFollowsTheAccount(t *testing.T) {
+	ts, mailer := newTestServer(t)
+	laptop, phone := jarClient(t), jarClient(t)
+	signInByEmail(t, ts, mailer, laptop, "polyglot@example.com")
+	signInByEmail(t, ts, mailer, phone, "polyglot@example.com")
+	u, _ := url.Parse(ts.URL)
+	phone.Jar.SetCookies(u, []*http.Cookie{{Name: "quorum_lang", Value: "en", Path: "/"}})
+
+	if resp, _ := cPost(t, laptop, ts.URL+"/lang", url.Values{"lang": {"fr"}}); resp.StatusCode != http.StatusForbidden {
+		t.Errorf("language switch without the CSRF token: %d, want 403", resp.StatusCode)
+	}
+	cPostS(t, ts, laptop, "/lang", url.Values{"lang": {"fr"}, "next": {"/account"}})
+	if _, body := cGet(t, phone, ts.URL+"/account"); !strings.Contains(body, `<html lang="fr"`) {
+		t.Errorf("the other device still shows the old language")
+	}
+}

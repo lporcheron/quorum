@@ -279,11 +279,13 @@ func (h *Handler) SetTheme(w http.ResponseWriter, r *http.Request) {
 // locale resolves the UI language: explicit cookie choice first, then
 // the Accept-Language header.
 func (h *Handler) locale(r *http.Request) *i18n.Locale {
-	if c, err := r.Cookie(langCookie); err == nil && c.Value != "" {
-		return h.tr.Locale(c.Value)
-	}
+	// A signed-in user's language is an account setting, the same on
+	// every device and in their emails; the cookie is for visitors.
 	if u := h.currentUser(r); u != nil && u.Locale != "" {
 		return h.tr.Locale(u.Locale)
+	}
+	if c, err := r.Cookie(langCookie); err == nil && c.Value != "" {
+		return h.tr.Locale(c.Value)
 	}
 	return h.tr.Locale(r.Header.Get("Accept-Language"))
 }
@@ -356,6 +358,18 @@ func (h *Handler) SetLanguage(w http.ResponseWriter, r *http.Request) {
 	if lang != "en" && lang != "fr" {
 		h.renderError(w, r, http.StatusBadRequest, "error.bad_request")
 		return
+	}
+	// Signed in, the switch changes the account's language (which wins
+	// over the cookie); only a genuine form may do that.
+	if u := h.currentUser(r); u != nil {
+		if !h.csrfOK(r) {
+			h.renderError(w, r, http.StatusForbidden, "error.csrf")
+			return
+		}
+		if err := h.auth.SetLocale(r.Context(), u.ID, lang); err != nil {
+			h.authError(w, r, err)
+			return
+		}
 	}
 	setLangCookie(w, lang)
 	dest := next(r)

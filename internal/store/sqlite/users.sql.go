@@ -221,6 +221,20 @@ func (q *Queries) SetUserPersonalSpace(ctx context.Context, arg SetUserPersonalS
 	return err
 }
 
+const updateUserLocale = `-- name: UpdateUserLocale :exec
+UPDATE users SET locale = ?1 WHERE id = ?2
+`
+
+type UpdateUserLocaleParams struct {
+	Locale string
+	ID     int64
+}
+
+func (q *Queries) UpdateUserLocale(ctx context.Context, arg UpdateUserLocaleParams) error {
+	_, err := q.db.ExecContext(ctx, updateUserLocale, arg.Locale, arg.ID)
+	return err
+}
+
 const updateUserProfile = `-- name: UpdateUserProfile :exec
 UPDATE users SET name = ?1, avatar_url = ?2 WHERE id = ?3
 `

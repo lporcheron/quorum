@@ -299,6 +299,17 @@ func (s *Service) UpdateSettings(ctx context.Context, userID int64, name, locale
 	return nil
 }
 
+// SetLocale changes only the account's language (the footer switch).
+func (s *Service) SetLocale(ctx context.Context, userID int64, locale string) error {
+	if !slices.Contains(Locales, locale) {
+		return ErrBadLocale
+	}
+	if err := s.store.UpdateUserLocale(ctx, sqlite.UpdateUserLocaleParams{ID: userID, Locale: locale}); err != nil {
+		return fmt.Errorf("update locale: %w", err)
+	}
+	return nil
+}
+
 func (s *Service) providerAllowed(provider string) bool {
 	if len(s.policy.SignupProviders) == 0 {
 		return true
