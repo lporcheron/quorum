@@ -250,8 +250,8 @@
 	}
 	.vc-yes { color: var(--color-yes); background: --alpha(var(--color-yes) / 12%); }
 	.vc-ifneedbe { color: var(--color-ifneedbe-text); background: --alpha(var(--color-ifneedbe) / 12%); }
-	.vc-no { color: --alpha(var(--color-ink) / 45%); background: --alpha(var(--color-no) / 18%); }
-	.vc-none { color: --alpha(var(--color-ink) / 25%); }
+	.vc-no { color: --alpha(var(--color-ink) / 60%); background: --alpha(var(--color-no) / 18%); }
+	.vc-none { color: --alpha(var(--color-ink) / 50%); }
 
 	/* The winning column: the single place the vivid blue exists. The
 	 * fill rises from the bottom of each cell once, on load. Vote cells
