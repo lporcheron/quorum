@@ -201,9 +201,10 @@ func (h *Handler) spaceCtx(w http.ResponseWriter, r *http.Request, min space.Rol
 	return sp, role, true
 }
 
-// ShowSpaceSettings renders the space control page (admin+).
+// ShowSpaceSettings renders the space page: every member sees who is
+// in it and can leave; admins also invite and change the settings.
 func (h *Handler) ShowSpaceSettings(w http.ResponseWriter, r *http.Request) {
-	sp, role, ok := h.spaceCtx(w, r, space.RoleAdmin)
+	sp, role, ok := h.spaceCtx(w, r, space.RoleMember)
 	if !ok {
 		return
 	}
@@ -213,10 +214,12 @@ func (h *Handler) ShowSpaceSettings(w http.ResponseWriter, r *http.Request) {
 		h.spaceError(w, r, err)
 		return
 	}
-	invitations, err := h.spaces.Invitations(r.Context(), sp, user.ID)
-	if err != nil {
-		h.spaceError(w, r, err)
-		return
+	var invitations []space.Invitation
+	if role.AtLeast(space.RoleAdmin) {
+		if invitations, err = h.spaces.Invitations(r.Context(), sp, user.ID); err != nil {
+			h.spaceError(w, r, err)
+			return
+		}
 	}
 	h.render(w, r, http.StatusOK, templates.SpaceSettingsPage(templates.SpaceSettingsProps{
 		Loc:         h.locale(r),

@@ -500,6 +500,21 @@ other = "Name"
 [space.create_submit]
 other = "Create the space"
 
+[space.members_link]
+other = "Members"
+
+[space.leave_heading]
+other = "Leave this space"
+
+[space.leave_help]
+other = "You lose access to its polls. An admin can invite you back."
+
+[space.leave]
+other = "Leave the space"
+
+[space.leave_confirm]
+other = "Leave this space? You lose access to its polls."
+
 [space.settings_link]
 other = "Space settings"
 

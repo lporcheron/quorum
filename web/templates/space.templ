@@ -22,6 +22,8 @@ type SpaceSettingsProps struct {
 	Saved       bool
 }
 
+func (p SpaceSettingsProps) isAdmin() bool { return p.Role.AtLeast(space.RoleAdmin) }
+
 func (p SpaceSettingsProps) path(suffix string) string {
 	return "/spaces/" + p.Space.Slug + suffix
 }
@@ -30,7 +32,9 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 	@layout(p.Loc, p.Space.Name+" — Quorum", p.User) {
 		<div class="mt-10 flex flex-wrap items-baseline justify-between gap-2">
 			<h1 class="font-display text-3xl font-semibold">{ p.Space.Name }</h1>
-			<span class="text-sm text-ink/70">{ p.Loc.T("space.settings_heading") }</span>
+			if p.isAdmin() {
+				<span class="text-sm text-ink/70">{ p.Loc.T("space.settings_heading") }</span>
+			}
 		</div>
 		if p.Saved {
 			<p role="status" class="notice mt-4">{ p.Loc.T("admin.saved") }</p>
@@ -47,7 +51,6 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 				</div>
 			</div>
 		}
-
 		<section class="panel mt-6">
 			<h2 class="panel-title">{ p.Loc.T("space.members_heading") }</h2>
 			<ul class="mt-2 divide-y divide-ink/10 border-y border-ink/15">
@@ -55,7 +58,9 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 					<li class="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
 						<span>
 							{ m.Name }
-							<span class="ml-2 font-mono text-xs text-ink/70">{ m.Email }</span>
+							if p.isAdmin() {
+								<span class="ml-2 font-mono text-xs text-ink/70">{ m.Email }</span>
+							}
 						</span>
 						<span class="flex flex-wrap items-center gap-3">
 							<span class="font-mono text-xs text-ink/70">{ p.Loc.T("space.role_" + string(m.Role)) }</span>
@@ -76,7 +81,7 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 										<button class="btn-link text-xs" type="submit" data-confirm={ p.Loc.T("space.transfer_help") }>{ p.Loc.T("space.transfer") }</button>
 									</form>
 								}
-								if p.Role == space.RoleOwner || m.Role == space.RoleMember {
+								if p.Role == space.RoleOwner || (p.Role == space.RoleAdmin && m.Role == space.RoleMember) {
 									<form method="post" action={ templ.URL(p.path("/members/" + fmt.Sprintf("%d", m.UserID) + "/remove")) }>
 										@csrfField()
 										<button class="btn-link text-xs" type="submit" data-confirm={ p.Loc.T("space.confirm_remove") }>{ p.Loc.T("space.remove") }</button>
@@ -87,67 +92,78 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 					</li>
 				}
 			</ul>
-
-			if len(p.Invitations) > 0 {
-				<h3 class="mt-4 text-sm font-semibold">{ p.Loc.T("space.invitations_heading") }</h3>
-				<ul class="mt-1 divide-y divide-ink/10 border-y border-ink/15">
-					for _, inv := range p.Invitations {
-						<li class="flex items-center justify-between gap-3 py-2 text-sm">
-							<span class="font-mono text-xs">{ inv.Email }</span>
-							<span class="flex items-center gap-3">
-								<span class="font-mono text-xs text-ink/70">{ p.Loc.T("space.role_" + string(inv.Role)) }</span>
-								<form method="post" action={ templ.URL(p.path("/invitations/" + fmt.Sprintf("%d", inv.ID) + "/cancel")) }>
-									@csrfField()
-									<button class="btn-link text-xs" type="submit">{ p.Loc.T("space.cancel_invite") }</button>
-								</form>
-							</span>
-						</li>
-					}
-				</ul>
-			}
-
-			<form method="post" action={ templ.URL(p.path("/invitations")) } class="mt-4 flex flex-wrap items-end gap-2">
-				@csrfField()
-				<label class="block">
-					<span class="lbl">{ p.Loc.T("space.invite_email") }</span>
-					<input class="field" type="email" name="email" required/>
-				</label>
-				<label class="block">
-					<span class="lbl">{ p.Loc.T("space.invite_role") }</span>
-					<select class="field" name="role">
-						<option value="member" selected>{ p.Loc.T("space.role_member") }</option>
-						<option value="admin">{ p.Loc.T("space.role_admin") }</option>
-					</select>
-				</label>
-				<button class="btn" type="submit">{ p.Loc.T("space.invite_submit") }</button>
-			</form>
-		</section>
-
-		<section class="panel mt-6">
-			<h2 class="panel-title">{ p.Loc.T("space.settings_heading") }</h2>
-			<form method="post" action={ templ.URL(p.path("/settings")) } class="mt-3 space-y-4">
-				@csrfField()
-				<label class="block">
-					<span class="lbl">{ p.Loc.T("space.name_label") }</span>
-					<input class="field w-full" type="text" name="name" required maxlength="100" value={ p.Space.Name }/>
-				</label>
-				<label class="block">
-					<span class="lbl">{ p.Loc.T("space.default_tz_label") }</span>
-					<select class="field" name="default_timezone">
-						<option value="" selected?={ p.Space.DefaultTimezone == "" }>{ p.Loc.T("space.default_tz_none") }</option>
-						for _, tz := range p.Timezones {
-							<option value={ tz } selected?={ tz == p.Space.DefaultTimezone }>{ tz }</option>
+			if p.isAdmin() {
+				if len(p.Invitations) > 0 {
+					<h3 class="mt-4 text-sm font-semibold">{ p.Loc.T("space.invitations_heading") }</h3>
+					<ul class="mt-1 divide-y divide-ink/10 border-y border-ink/15">
+						for _, inv := range p.Invitations {
+							<li class="flex items-center justify-between gap-3 py-2 text-sm">
+								<span class="font-mono text-xs">{ inv.Email }</span>
+								<span class="flex items-center gap-3">
+									<span class="font-mono text-xs text-ink/70">{ p.Loc.T("space.role_" + string(inv.Role)) }</span>
+									<form method="post" action={ templ.URL(p.path("/invitations/" + fmt.Sprintf("%d", inv.ID) + "/cancel")) }>
+										@csrfField()
+										<button class="btn-link text-xs" type="submit">{ p.Loc.T("space.cancel_invite") }</button>
+									</form>
+								</span>
+							</li>
 						}
-					</select>
-				</label>
-				<label class="block">
-					<span class="lbl">{ p.Loc.T("space.retention_label") }</span>
-					<input class="field" type="number" name="retention_days" min="0" max="3650" value={ fmt.Sprintf("%d", p.Space.RetentionDays) }/>
-					<span class="mt-1 block text-xs text-ink/70">{ p.Loc.T("space.retention_help") }</span>
-				</label>
-				<button class="btn" type="submit">{ p.Loc.T("admin.save") }</button>
-			</form>
+					</ul>
+				}
+				<form method="post" action={ templ.URL(p.path("/invitations")) } class="mt-4 flex flex-wrap items-end gap-2">
+					@csrfField()
+					<label class="block">
+						<span class="lbl">{ p.Loc.T("space.invite_email") }</span>
+						<input class="field" type="email" name="email" required/>
+					</label>
+					<label class="block">
+						<span class="lbl">{ p.Loc.T("space.invite_role") }</span>
+						<select class="field" name="role">
+							<option value="member" selected>{ p.Loc.T("space.role_member") }</option>
+							<option value="admin">{ p.Loc.T("space.role_admin") }</option>
+						</select>
+					</label>
+					<button class="btn" type="submit">{ p.Loc.T("space.invite_submit") }</button>
+				</form>
+			}
 		</section>
+		if p.isAdmin() {
+			<section class="panel mt-6">
+				<h2 class="panel-title">{ p.Loc.T("space.settings_heading") }</h2>
+				<form method="post" action={ templ.URL(p.path("/settings")) } class="mt-3 space-y-4">
+					@csrfField()
+					<label class="block">
+						<span class="lbl">{ p.Loc.T("space.name_label") }</span>
+						<input class="field w-full" type="text" name="name" required maxlength="100" value={ p.Space.Name }/>
+					</label>
+					<label class="block">
+						<span class="lbl">{ p.Loc.T("space.default_tz_label") }</span>
+						<select class="field" name="default_timezone">
+							<option value="" selected?={ p.Space.DefaultTimezone == "" }>{ p.Loc.T("space.default_tz_none") }</option>
+							for _, tz := range p.Timezones {
+								<option value={ tz } selected?={ tz == p.Space.DefaultTimezone }>{ tz }</option>
+							}
+						</select>
+					</label>
+					<label class="block">
+						<span class="lbl">{ p.Loc.T("space.retention_label") }</span>
+						<input class="field" type="number" name="retention_days" min="0" max="3650" value={ fmt.Sprintf("%d", p.Space.RetentionDays) }/>
+						<span class="mt-1 block text-xs text-ink/70">{ p.Loc.T("space.retention_help") }</span>
+					</label>
+					<button class="btn" type="submit">{ p.Loc.T("admin.save") }</button>
+				</form>
+			</section>
+		}
+		if p.Role != space.RoleOwner {
+			<section class="panel mt-6">
+				<h2 class="panel-title">{ p.Loc.T("space.leave_heading") }</h2>
+				<p class="mt-1 text-sm text-ink/70">{ p.Loc.T("space.leave_help") }</p>
+				<form method="post" action={ templ.URL(p.path("/leave")) } class="mt-3">
+					@csrfField()
+					<button class="btn btn-sm btn-danger" type="submit" data-confirm={ p.Loc.T("space.leave_confirm") }>{ p.Loc.T("space.leave") }</button>
+				</form>
+			</section>
+		}
 	}
 }
 

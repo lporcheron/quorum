@@ -51,6 +51,8 @@ templ DashboardPage(p DashboardProps) {
 				}
 				if p.Role.AtLeast(space.RoleAdmin) {
 					<a class="underline" href={ templ.URL("/spaces/" + p.Current.Slug + "/settings") }>{ p.Loc.T("space.settings_link") }</a>
+				} else if p.Current.ID != p.User.PersonalSpaceID {
+					<a class="underline" href={ templ.URL("/spaces/" + p.Current.Slug + "/settings") }>{ p.Loc.T("space.members_link") }</a>
 				}
 				<a class="btn btn-primary" href="/">{ p.Loc.T("dashboard.new_poll") }</a>
 			</div>

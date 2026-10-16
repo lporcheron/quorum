@@ -78,19 +78,36 @@ func TestSpaceLifecycle(t *testing.T) {
 	if !strings.Contains(body, "Bleemeo Team") {
 		t.Errorf("dashboard not switched to the joined space")
 	}
-	// A member sees no settings link.
-	if strings.Contains(body, spacePath+"/settings") {
+	// A member gets the members page, without the admin controls, and
+	// can leave.
+	if strings.Contains(body, "Space settings") {
 		t.Errorf("member sees the settings link")
 	}
-	resp, _ = cGet(t, member, ts.URL+spacePath+"/settings")
-	if resp.StatusCode != http.StatusForbidden {
-		t.Errorf("member opened settings: %d", resp.StatusCode)
+	resp, body = cGet(t, member, ts.URL+spacePath+"/settings")
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("member opened the space page: %d", resp.StatusCode)
+	}
+	for _, admin := range []string{spacePath + "/invitations", `name="retention_days"`, "owner@example.com"} {
+		if strings.Contains(body, admin) {
+			t.Errorf("member sees admin-only %q", admin)
+		}
+	}
+	if !strings.Contains(body, spacePath+"/leave") {
+		t.Errorf("member has no way to leave")
 	}
 
 	// The invitation is single use.
 	resp, _ = cGet(t, member, ts.URL+invitePath)
 	if resp.StatusCode != http.StatusForbidden {
 		t.Errorf("consumed invitation still resolves: %d", resp.StatusCode)
+	}
+	// Leaving takes the member out; the space page closes behind them.
+	resp, _ = cPostS(t, ts, member, spacePath+"/leave", nil)
+	if resp.Request.URL.Path != "/dashboard" {
+		t.Errorf("leave landed on %s", resp.Request.URL.Path)
+	}
+	if resp, _ = cGet(t, member, ts.URL+spacePath+"/settings"); resp.StatusCode != http.StatusForbidden {
+		t.Errorf("former member opened the space page: %d", resp.StatusCode)
 	}
 }
 
