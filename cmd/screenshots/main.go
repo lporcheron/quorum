@@ -343,7 +343,7 @@ func capture(chrome, page, dest string, s shot, scale, work string) error {
 	defer func() {
 		if !reaped {
 			_ = cmd.Process.Kill()
-			<-exited
+			<-exited //nolint:errcheck // reap only: Wait fails by design after Kill
 		}
 	}()
 
