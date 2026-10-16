@@ -235,15 +235,15 @@ templ segControl(p PollPageProps, o poll.Option) {
 		<legend class="sr-only">{ OptionLabel(p.lang(), o, p.TZ) }</legend>
 		<label class="seg-opt seg-yes">
 			<input class="sr-only" type="radio" name={ fmt.Sprintf("vote_%d", o.ID) } value="yes" checked?={ p.myVote(o.ID) == poll.VoteYes }/>
-			<span>✓ { p.Loc.T("vote.yes") }</span>
+			<span><span aria-hidden="true">✓</span> { p.Loc.T("vote.yes") }</span>
 		</label>
 		<label class="seg-opt seg-ifneedbe">
 			<input class="sr-only" type="radio" name={ fmt.Sprintf("vote_%d", o.ID) } value="ifneedbe" checked?={ p.myVote(o.ID) == poll.VoteIfNeedBe }/>
-			<span>(✓) { p.Loc.T("vote.ifneedbe") }</span>
+			<span><span aria-hidden="true">(✓)</span> { p.Loc.T("vote.ifneedbe") }</span>
 		</label>
 		<label class="seg-opt seg-no">
 			<input class="sr-only" type="radio" name={ fmt.Sprintf("vote_%d", o.ID) } value="no" checked?={ p.myVote(o.ID) == poll.VoteNo }/>
-			<span>✕ { p.Loc.T("vote.no") }</span>
+			<span><span aria-hidden="true">✕</span> { p.Loc.T("vote.no") }</span>
 		</label>
 	</fieldset>
 }
