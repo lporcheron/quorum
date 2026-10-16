@@ -649,6 +649,12 @@ other = "Add to calendar (.ics)"
 [error.not_finalizable]
 other = "This poll is already decided."
 
+[error.slot_incomplete]
+other = "Give every time slot a start time and a duration."
+
+[error.bad_date]
+other = "One of the dates could not be read. Pick it again in the calendar."
+
 [error.no_answer]
 other = "Answer at least one date. Dates you leave blank count as no answer."
 

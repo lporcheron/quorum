@@ -161,22 +161,22 @@ func parseOptionRows(dates, starts, durations []string, kind poll.Kind) ([]poll.
 		}
 		d, err := poll.ParseDate(ds)
 		if err != nil {
-			return nil, nil, poll.ErrNoOptions
+			return nil, nil, poll.ErrBadDate
 		}
 		if kind == poll.KindAllDay {
 			days = append(days, d)
 			continue
 		}
 		if i >= len(starts) || i >= len(durations) {
-			return nil, nil, poll.ErrNoOptions
+			return nil, nil, poll.ErrSlotIncomplete
 		}
 		hour, minute, ok := parseHM(starts[i])
 		if !ok {
-			return nil, nil, poll.ErrNoOptions
+			return nil, nil, poll.ErrSlotIncomplete
 		}
 		mins, err := strconv.Atoi(durations[i])
 		if err != nil || mins <= 0 || mins > 24*60 {
-			return nil, nil, poll.ErrNoOptions
+			return nil, nil, poll.ErrSlotIncomplete
 		}
 		slots = append(slots, poll.TimedSlot{Date: d, Hour: hour, Minute: minute, Duration: time.Duration(mins) * time.Minute})
 	}

@@ -432,6 +432,10 @@ func errStatus(err error) (int, string) {
 		return http.StatusConflict, "error.not_finalized"
 	case errors.Is(err, poll.ErrNotPausable):
 		return http.StatusConflict, "error.not_pausable"
+	case errors.Is(err, poll.ErrSlotIncomplete):
+		return http.StatusUnprocessableEntity, "error.slot_incomplete"
+	case errors.Is(err, poll.ErrBadDate):
+		return http.StatusUnprocessableEntity, "error.bad_date"
 	case errors.Is(err, poll.ErrNoAnswer):
 		return http.StatusUnprocessableEntity, "error.no_answer"
 	case errors.Is(err, poll.ErrDecided):

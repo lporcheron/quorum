@@ -649,6 +649,12 @@ other = "Ajouter au calendrier (.ics)"
 [error.not_finalizable]
 other = "Ce sondage est déjà tranché."
 
+[error.slot_incomplete]
+other = "Donnez une heure de début et une durée à chaque créneau."
+
+[error.bad_date]
+other = "Une des dates est illisible. Choisissez-la à nouveau dans le calendrier."
+
 [error.no_answer]
 other = "Répondez pour au moins une date. Les dates laissées vides comptent comme « sans réponse »."
 
