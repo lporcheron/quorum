@@ -6,7 +6,7 @@
 @import "tailwindcss" source(none);
 
 @source "../templates";
-@source "../static/js/quorum.js";
+@source "../scripts/quorum.js";
 
 /*
  * Design tokens — "ballot counting" direction.

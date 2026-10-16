@@ -1,4 +1,5 @@
-# Generated artifacts (templ *_templ.go, web/static/css/app.css) are
+# Generated artifacts (templ *_templ.go, web/static/css/app.css,
+# web/static/js/quorum.js) are
 # committed so `go build ./...` works with no tools installed; the
 # targets below regenerate them and CI fails if they drift.
 
@@ -26,7 +27,7 @@ TAILWIND := $(TOOLS)/tailwindcss-$(TAILWIND_VERSION)
 GOLANGCI_VERSION := v2.15.0
 GOLANGCI := $(TOOLS)/golangci/$(GOLANGCI_VERSION)/golangci-lint
 
-.PHONY: build run dev test test-postgres lint generate css clean screenshots
+.PHONY: build run dev test test-postgres lint generate css js clean screenshots
 
 build: generate css
 	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "-s -w -X main.version=$(VERSION)" -o $(BIN) ./cmd/quorum
@@ -64,10 +65,15 @@ lint: $(GOLANGCI)
 screenshots: build
 	$(GO) run ./cmd/screenshots $(if $(CHROME),-chrome "$(CHROME)")
 
-generate:
+generate: js
 	$(GO) tool templ generate
 # sqlc arrives with M1:
 	@if [ -f sqlc.yaml ]; then $(GO) tool sqlc generate; fi
+
+# Hand-written JS ships without comments or indentation (budget: what
+# browsers download stays < 15 KB, checked by cmd/jsmin's test).
+js:
+	$(GO) run ./cmd/jsmin -in web/scripts/quorum.js -out web/static/js/quorum.js
 
 css: $(TAILWIND)
 	$(TAILWIND) -i web/styles/input.css -o web/static/css/app.css --minify
