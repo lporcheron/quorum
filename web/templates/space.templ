@@ -33,10 +33,10 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 			<span class="text-sm text-ink/70">{ p.Loc.T("space.settings_heading") }</span>
 		</div>
 		if p.Saved {
-			<p class="notice mt-4">{ p.Loc.T("admin.saved") }</p>
+			<p role="status" class="notice mt-4">{ p.Loc.T("admin.saved") }</p>
 		}
 		if p.InviteSent {
-			<p class="notice mt-4">{ p.Loc.T("space.invite_sent") }</p>
+			<p role="status" class="notice mt-4">{ p.Loc.T("space.invite_sent") }</p>
 		}
 		if p.InviteLink != "" {
 			<div class="banner banner-strong mt-4">

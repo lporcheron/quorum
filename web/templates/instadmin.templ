@@ -39,7 +39,7 @@ templ InstanceAdminPage(p InstanceAdminProps) {
 	@layout(p.Loc, p.Loc.T("instadmin.heading")+" — Quorum", p.User) {
 		<h1 class="mt-10 font-display text-3xl font-semibold">{ p.Loc.T("instadmin.heading") }</h1>
 		if p.Saved {
-			<p class="notice mt-4">{ p.Loc.T("admin.saved") }</p>
+			<p role="status" class="notice mt-4">{ p.Loc.T("admin.saved") }</p>
 		}
 
 		<section class="panel mt-6">

@@ -23,7 +23,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 			<div hidden data-admin-link data-title={ a.Poll.Title } data-url={ a.AdminURL }></div>
 		}
 		if a.Saved {
-			<p class="notice mt-6">{ a.Loc.T("admin.saved") }</p>
+			<p role="status" class="notice mt-6">{ a.Loc.T("admin.saved") }</p>
 		}
 		<div class="mt-8 flex flex-wrap items-baseline justify-between gap-2">
 			<h1 class="font-display text-3xl font-semibold tracking-tight">{ a.Poll.Title }</h1>
@@ -178,7 +178,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				}
 			</section>
 		} else if a.User != nil && a.Poll.CreatedByUserID == a.User.ID {
-			<p class="notice mt-6">{ a.Loc.T("claim.owned") }</p>
+			<p role="status" class="notice mt-6">{ a.Loc.T("claim.owned") }</p>
 		}
 		<section class="panel mt-6">
 			<h2 class="panel-title">{ a.Loc.T("admin.participants_heading") }</h2>

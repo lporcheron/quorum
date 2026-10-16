@@ -16,6 +16,13 @@
 		return e;
 	}
 	function attr(n, a) { return n.getAttribute(a); }
+	// One polite live region for short confirmations.
+	var said;
+	function say(msg) {
+		if (!said) { said = el("p", { "class": "sr-only", role: "status" }); document.body.appendChild(said); }
+		said.textContent = "";
+		setTimeout(() => { said.textContent = msg; }, 50);
+	}
 	function pad(n) { return (n < 10 ? "0" : "") + n; }
 	function dstr(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 	function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
@@ -31,6 +38,7 @@
 			var old = attr(btn, "data-label") || btn.textContent;
 			btn.setAttribute("data-label", old);
 			btn.textContent = attr(btn, "data-copied") || old;
+			say(btn.textContent);
 			clearTimeout(btn._t);
 			btn._t = setTimeout(() => { btn.textContent = old; }, 1500);
 		}

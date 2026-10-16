@@ -24,7 +24,7 @@ templ pollMeta(p PollPageProps) {
 templ PollPage(p PollPageProps) {
 	@layoutWithMeta(p.Loc, p.Poll.Title+" — Quorum", p.User, pollMeta(p)) {
 		if p.Updated {
-			<p class="notice mt-6">{ p.Loc.T("vote.updated") }</p>
+			<p role="status" class="notice mt-6">{ p.Loc.T("vote.updated") }</p>
 		}
 		// The device remembers personal edit links (quorum.js): the edit
 		// page records this one, the public page offers it back.
