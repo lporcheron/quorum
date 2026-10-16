@@ -104,7 +104,10 @@ templ spaceGroup(p DashboardProps, g SpaceGroup, named bool) {
 			<h3 class="text-sm font-semibold">{ g.Space.Name }</h3>
 		}
 		if len(g.Polls) == 0 {
-			<p class="mt-2 text-sm text-ink/70">{ p.Loc.T("dashboard.empty_space") }</p>
+			<p class="mt-2 text-sm text-ink/70">
+				{ p.Loc.T("dashboard.empty_space") }
+				<a class="underline" href="/">{ p.Loc.T("dashboard.empty_space_cta") }</a>
+			</p>
 		} else {
 			<ul class="mt-2 divide-y divide-ink/10 border-y border-ink/15">
 				for _, item := range g.Polls {

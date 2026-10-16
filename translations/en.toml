@@ -373,7 +373,7 @@ other = "Sign in"
 other = "Sign out"
 
 [nav.dashboard]
-other = "My polls"
+other = "Dashboard"
 
 [login.heading]
 other = "Sign in"
@@ -555,7 +555,7 @@ other = "Make member"
 other = "Make owner"
 
 [space.transfer_help]
-other = "Transfers ownership; you become an admin."
+other = "Make this member the owner? You stay in the space as an admin."
 
 [space.invite_email]
 other = "Email"
@@ -576,7 +576,7 @@ other = "Email is disabled on this instance. Send this link yourself — it work
 other = "Pending invitations"
 
 [space.cancel_invite]
-other = "Cancel"
+other = "Revoke"
 
 [space.invite_subject]
 other = "You are invited to {{.Space}} — {{.Instance}}"
@@ -598,6 +598,9 @@ other = "Sign in to accept this invitation."
 
 [dashboard.space_polls]
 other = "Polls in your spaces"
+
+[dashboard.empty_space_cta]
+other = "Create the first one."
 
 [dashboard.empty_space]
 other = "No poll in this space yet."
@@ -754,7 +757,7 @@ other = "Settings"
 other = "Instance name"
 
 [instadmin.registrations_open]
-other = "Open registrations"
+other = "Allow new accounts to sign up"
 
 [instadmin.guest_polls_open]
 other = "Let signed-out visitors create polls"

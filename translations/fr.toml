@@ -373,7 +373,7 @@ other = "Se connecter"
 other = "Se déconnecter"
 
 [nav.dashboard]
-other = "Mes sondages"
+other = "Tableau de bord"
 
 [login.heading]
 other = "Se connecter"
@@ -555,7 +555,7 @@ other = "Passer membre"
 other = "Rendre propriétaire"
 
 [space.transfer_help]
-other = "Transfère la propriété ; vous devenez admin."
+other = "Rendre ce membre propriétaire ? Vous restez dans l'espace comme admin."
 
 [space.invite_email]
 other = "Email"
@@ -576,7 +576,7 @@ other = "L'email est désactivé sur cette instance. Transmettez ce lien vous-m�
 other = "Invitations en attente"
 
 [space.cancel_invite]
-other = "Annuler"
+other = "Révoquer"
 
 [space.invite_subject]
 other = "Vous êtes invité dans {{.Space}} — {{.Instance}}"
@@ -598,6 +598,9 @@ other = "Connectez-vous pour accepter cette invitation."
 
 [dashboard.space_polls]
 other = "Sondages de vos espaces"
+
+[dashboard.empty_space_cta]
+other = "Créez le premier."
 
 [dashboard.empty_space]
 other = "Aucun sondage dans cet espace pour l'instant."
@@ -754,7 +757,7 @@ other = "Réglages"
 other = "Nom de l'instance"
 
 [instadmin.registrations_open]
-other = "Inscriptions ouvertes"
+other = "Autoriser la création de nouveaux comptes"
 
 [instadmin.guest_polls_open]
 other = "Autoriser les visiteurs non connectés à créer des sondages"
