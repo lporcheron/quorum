@@ -243,29 +243,40 @@ templ segControl(p PollPageProps, o poll.Option) {
 // desktop matrix provides, one details element per option.
 templ mobileBreakdown(p PollPageProps) {
 	if p.showParticipants() && len(p.View.Participants) > 0 {
-		<div class="mt-6 md:hidden">
-			for i, o := range p.View.Options {
-				<details class={ "qmobile-opt", templ.KV("qwinrow", p.View.Tallies[i].Winner) }>
-					<summary class="flex items-center justify-between gap-2 py-2">
-						<span class="text-sm">{ OptionLabel(p.lang(), o, p.TZ) }</span>
-						<span class="font-mono text-xs tabular-nums text-ink/70">
-							{ fmt.Sprintf("%d ✓", p.View.Tallies[i].Yes) }
-							if p.View.Tallies[i].IfNeedBe > 0 {
-								{ fmt.Sprintf(" +%d", p.View.Tallies[i].IfNeedBe) }
+		<div class="mt-8 md:hidden">
+			<h2 class="font-display text-lg font-semibold">{ p.Loc.T("poll.breakdown_heading") }</h2>
+			<p class="mt-1 text-sm text-ink/70">{ p.Loc.T("poll.breakdown_hint") }</p>
+			<div class="mt-2 border-t border-ink/15">
+				for i, o := range p.View.Options {
+					<details class={ "qmobile-opt", templ.KV("qwinrow", p.View.Tallies[i].Winner) }>
+						<summary class="flex min-h-11 items-center gap-3 py-2">
+							<span class="flex-1 text-sm">
+								{ OptionLabel(p.lang(), o, p.TZ) }
+								if p.View.Tallies[i].Winner {
+									<span class="qwinbadge">{ p.Loc.T(winnerKey(p.Poll.Status)) }</span>
+								}
+							</span>
+							<span class="font-mono text-xs tabular-nums text-ink/70" aria-hidden="true">
+								{ fmt.Sprintf("%d ✓", p.View.Tallies[i].Yes) }
+								if p.View.Tallies[i].IfNeedBe > 0 {
+									<span class="text-ifneedbe-text">{ fmt.Sprintf(" +%d", p.View.Tallies[i].IfNeedBe) }</span>
+								}
+							</span>
+							<span class="sr-only">{ tallyText(p.Loc, p.View.Tallies[i]) }</span>
+							<span class="qchevron" aria-hidden="true"></span>
+						</summary>
+						<ul class="pb-2 pl-2 text-sm">
+							for _, pa := range p.View.Participants {
+								<li class="flex items-center gap-2 py-0.5">
+									<span class={ voteClass(p.View.Votes[pa.ID][o.ID]), "qdot" } aria-hidden="true">{ voteSymbol(p.View.Votes[pa.ID][o.ID]) }</span>
+									<span class="sr-only">{ p.Loc.T(voteLabelKey(p.View.Votes[pa.ID][o.ID])) }:</span>
+									<span>{ pa.Name }</span>
+								</li>
 							}
-						</span>
-					</summary>
-					<ul class="pb-2 pl-2 text-sm">
-						for _, pa := range p.View.Participants {
-							<li class="flex items-center gap-2 py-0.5">
-								<span class={ voteClass(p.View.Votes[pa.ID][o.ID]), "qdot" } aria-hidden="true">{ voteSymbol(p.View.Votes[pa.ID][o.ID]) }</span>
-								<span class="sr-only">{ p.Loc.T(voteLabelKey(p.View.Votes[pa.ID][o.ID])) }:</span>
-								<span>{ pa.Name }</span>
-							</li>
-						}
-					</ul>
-				</details>
-			}
+						</ul>
+					</details>
+				}
+			</div>
 		</div>
 	}
 }

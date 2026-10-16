@@ -114,6 +114,12 @@ other = "Yes, +if need be"
 [csv.totals]
 other = "Totals (yes / if need be / no)"
 
+[poll.breakdown_heading]
+other = "Who answered what"
+
+[poll.breakdown_hint]
+other = "Tap a date to see each answer."
+
 [poll.final_choice]
 other = "Final date"
 

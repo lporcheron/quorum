@@ -286,6 +286,19 @@
 	}
 	.qmobile-opt { border-bottom: 1px solid --alpha(var(--color-ink) / 12%); }
 	.qmobile-opt summary { cursor: pointer; list-style: none; }
+	.qmobile-opt summary::-webkit-details-marker { display: none; }
+	/* A plain chevron says "this opens"; it turns when it has. */
+	.qchevron {
+		flex: none;
+		width: --spacing(2);
+		height: --spacing(2);
+		border-right: 1.5px solid currentColor;
+		border-bottom: 1.5px solid currentColor;
+		transform: rotate(45deg);
+		margin: 0 --spacing(1) --spacing(1);
+		transition: transform 0.15s;
+	}
+	.qmobile-opt[open] .qchevron { transform: rotate(225deg); margin-bottom: 0; margin-top: --spacing(1); }
 
 	/* ---- creation calendar ---- */
 

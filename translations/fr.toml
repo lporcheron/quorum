@@ -114,6 +114,12 @@ other = "Oui, +si nécessaire"
 [csv.totals]
 other = "Totaux (oui / si nécessaire / non)"
 
+[poll.breakdown_heading]
+other = "Qui a répondu quoi"
+
+[poll.breakdown_hint]
+other = "Touchez une date pour voir chaque réponse."
+
 [poll.final_choice]
 other = "Date retenue"
 
