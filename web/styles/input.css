@@ -203,7 +203,7 @@
 		white-space: nowrap;
 	}
 	.seg-opt:last-child { border-right: none; }
-	.seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: -1px; }
+	.seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; position: relative; z-index: 1; }
 	/* Fill alone is not enough to tell the chosen state (the grey "no"
 	 * sits at 2:1 on paper): bold label and an ink bar too. */
 	.seg .seg-opt:has(input:checked) { font-weight: 700; box-shadow: inset 0 -3px 0 --alpha(var(--color-ink) / 85%); }
