@@ -248,7 +248,9 @@
 	.vc-none { color: --alpha(var(--color-ink) / 25%); }
 
 	/* The winning column: the single place the vivid blue exists. The
-	 * fill rises from the bottom of each cell once, on load. */
+	 * fill rises from the bottom of each cell once, on load. Vote cells
+	 * get two rails instead of the tint: blue over the amber or grey
+	 * vote fills muddies them into a colour that means nothing. */
 	.qwin, .qwincell {
 		background-image: linear-gradient(--alpha(var(--color-winner) / 10%), --alpha(var(--color-winner) / 10%));
 		background-repeat: no-repeat;
@@ -256,11 +258,23 @@
 		background-size: 100% 100%;
 		animation: qfill 0.5s ease-out;
 	}
+	.qwincell {
+		background-image:
+			linear-gradient(--alpha(var(--color-winner) / 55%), --alpha(var(--color-winner) / 55%)),
+			linear-gradient(--alpha(var(--color-winner) / 55%), --alpha(var(--color-winner) / 55%));
+		background-position: left bottom, right bottom;
+		background-size: 2px 100%, 2px 100%;
+		animation-name: qrail;
+	}
 	.qwin { color: var(--color-winner); border-bottom-color: --alpha(var(--color-winner) / 40%); }
 	.qtally.qwin { font-weight: 600; }
 	@keyframes qfill {
 		from { background-size: 100% 0%; }
 		to { background-size: 100% 100%; }
+	}
+	@keyframes qrail {
+		from { background-size: 2px 0%, 2px 0%; }
+		to { background-size: 2px 100%, 2px 100%; }
 	}
 
 	.qring { width: --spacing(5); height: --spacing(5); color: var(--color-winner); }
