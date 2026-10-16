@@ -180,6 +180,13 @@ func TestJoinValidation(t *testing.T) {
 	ctx, s := newTestService(t)
 	p, _ := createTimedPoll(t, ctx, s)
 
+	// A ballot that answers nothing (or only unknown options) adds a
+	// row that counts for nothing: refused.
+	for _, votes := range []map[int64]VoteValue{nil, {99999: VoteYes}} {
+		if _, _, err := s.Join(ctx, p, Voter{Name: "Blank"}, votes); !errors.Is(err, ErrNoAnswer) {
+			t.Errorf("Join(%v): %v, want ErrNoAnswer", votes, err)
+		}
+	}
 	if _, _, err := s.Join(ctx, p, Voter{Name: "  "}, nil); !errors.Is(err, ErrNameRequired) {
 		t.Errorf("blank name: %v", err)
 	}
@@ -273,7 +280,8 @@ func TestComments(t *testing.T) {
 	ctx, s := newTestService(t)
 	p, _ := createTimedPoll(t, ctx, s)
 
-	alice, _, err := s.Join(ctx, p, Voter{Name: "Alice"}, nil)
+	v, _ := s.View(ctx, p)
+	alice, _, err := s.Join(ctx, p, Voter{Name: "Alice"}, map[int64]VoteValue{v.Options[0].ID: VoteYes})
 	if err != nil {
 		t.Fatalf("Join: %v", err)
 	}

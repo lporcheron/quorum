@@ -64,6 +64,7 @@ var (
 	ErrNotFinalized     = errors.New("poll is not finalized")
 	ErrNotPausable      = errors.New("a finalized or cancelled poll cannot be paused or resumed")
 	ErrDecided          = errors.New("a decided poll's options cannot change")
+	ErrNoAnswer         = errors.New("ballot answers no option")
 )
 
 // Poll is the domain view of a poll row.

@@ -305,7 +305,9 @@ func (s *Service) ParticipantByToken(ctx context.Context, p Poll, token string) 
 	return participantFromRow(row)
 }
 
-// validVotes keeps only known options with well-formed values.
+// validVotes keeps only known options with well-formed values. A ballot
+// must answer at least one of them: an empty one adds a row that counts
+// for nothing. Unanswered options stay "no answer".
 func (s *Service) validVotes(ctx context.Context, p Poll, votes map[int64]VoteValue) (map[int64]VoteValue, error) {
 	rows, err := s.store.ListPollOptions(ctx, p.ID)
 	if err != nil {
@@ -316,6 +318,9 @@ func (s *Service) validVotes(ctx context.Context, p Poll, votes map[int64]VoteVa
 		if val, ok := votes[r.ID]; ok {
 			valid[r.ID] = val
 		}
+	}
+	if len(valid) == 0 {
+		return nil, ErrNoAnswer
 	}
 	return valid, nil
 }
