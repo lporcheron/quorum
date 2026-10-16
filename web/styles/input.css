@@ -13,6 +13,8 @@
  * The vivid blue (--color-winner) is reserved for exactly one thing:
  * the winning column. It must not be used anywhere else.
  */
+/* Secondary text never goes below ink at 70% (6:1 on paper, AA for
+ * small text in both themes); lighter alphas are for rules and fills. */
 @theme {
 	--color-ink: #141b2d;
 	--color-paper: #f3f4f1;
@@ -140,7 +142,7 @@
 		font-weight: 600;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
-		color: --alpha(var(--color-ink) / 60%);
+		color: --alpha(var(--color-ink) / 70%);
 		margin-bottom: --spacing(1);
 	}
 
@@ -193,7 +195,7 @@
 		cursor: pointer;
 		user-select: none;
 		border-right: 1px solid --alpha(var(--color-ink) / 20%);
-		color: --alpha(var(--color-ink) / 55%);
+		color: --alpha(var(--color-ink) / 70%);
 		white-space: nowrap;
 	}
 	.seg-opt:last-child { border-right: none; }
@@ -337,7 +339,7 @@
 	.cal-wd {
 		text-align: center;
 		font-size: var(--text-xs);
-		color: --alpha(var(--color-ink) / 50%);
+		color: --alpha(var(--color-ink) / 70%);
 		padding: --spacing(1) 0;
 	}
 	.cal-day {

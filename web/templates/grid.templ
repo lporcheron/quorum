@@ -45,7 +45,7 @@ templ Grid(p PollPageProps) {
 			<p class="mb-4 font-mono text-sm text-ink/70 md:hidden">{ p.Loc.TN("poll.participants", len(p.View.Participants)) }</p>
 		}
 		if !p.showParticipants() && len(p.View.Participants) > 0 {
-			<p class="mb-4 text-sm text-ink/60">{ p.Loc.T("poll.hidden_participants") }</p>
+			<p class="mb-4 text-sm text-ink/70">{ p.Loc.T("poll.hidden_participants") }</p>
 		}
 		@matrix(p)
 		@voteForm(p)
@@ -69,13 +69,13 @@ templ matrix(p PollPageProps) {
 				// technology only (display: contents keeps the layout).
 				<div class="contents" role="row">
 					<div class="qcell qhead qpin" role="columnheader">
-						<span class="font-mono text-xs text-ink/50">{ p.Loc.TN("poll.participants", len(p.View.Participants)) }</span>
+						<span class="font-mono text-xs text-ink/70">{ p.Loc.TN("poll.participants", len(p.View.Participants)) }</span>
 					</div>
 					for i, o := range p.View.Options {
 						<div class={ "qcell qhead qopt", templ.KV("qwin", p.View.Tallies[i].Winner) } role="columnheader">
-							<span class="text-xs text-ink/60">{ OptionWeekday(p.lang(), o, p.TZ) }</span>
+							<span class="text-xs text-ink/70">{ OptionWeekday(p.lang(), o, p.TZ) }</span>
 							<span class="font-display text-2xl leading-none">{ OptionDay(o, p.TZ) }</span>
-							<span class="text-xs text-ink/60">{ OptionMonthYear(p.lang(), o, p.TZ) }</span>
+							<span class="text-xs text-ink/70">{ OptionMonthYear(p.lang(), o, p.TZ) }</span>
 							if tr := OptionTimeRange(o, p.TZ); tr != "" {
 								<span class="mt-1 font-mono text-xs">{ tr }</span>
 							}
@@ -88,7 +88,7 @@ templ matrix(p PollPageProps) {
 							<div class="qcell qname qpin" role="rowheader">
 								{ pa.Name }
 								if p.Me != nil && pa.ID == p.Me.ID {
-									<span class="ml-1 text-xs text-ink/50">({ p.Loc.T("vote.you") })</span>
+									<span class="ml-1 text-xs text-ink/70">({ p.Loc.T("vote.you") })</span>
 								}
 							</div>
 							for i, o := range p.View.Options {
@@ -101,7 +101,7 @@ templ matrix(p PollPageProps) {
 					}
 				}
 				<div class="contents" role="row">
-					<div class="qcell qtally-label qpin text-xs text-ink/60" role="rowheader">
+					<div class="qcell qtally-label qpin text-xs text-ink/70" role="rowheader">
 						{ p.Loc.T("poll.totals_label") }
 					</div>
 					for i := range p.View.Options {
@@ -159,7 +159,7 @@ templ voteForm(p PollPageProps) {
 			<h2 class="font-display text-lg font-semibold">
 				{ p.Loc.T("vote.your_row") }
 				if p.Me != nil {
-					<span class="font-sans text-sm font-normal text-ink/60">— { p.Loc.T("vote.editing_as") } { p.Me.Name }</span>
+					<span class="font-sans text-sm font-normal text-ink/70">— { p.Loc.T("vote.editing_as") } { p.Me.Name }</span>
 				}
 			</h2>
 			if p.VoteError != "" {
@@ -174,7 +174,7 @@ templ voteForm(p PollPageProps) {
 								<span class="qwinbadge">{ p.Loc.T(winnerKey(p.Poll.Status)) }</span>
 							}
 						</div>
-						<span class="font-mono text-xs tabular-nums text-ink/60">
+						<span class="font-mono text-xs tabular-nums text-ink/70">
 							{ fmt.Sprintf("%d", p.View.Tallies[i].Yes) }
 							if p.View.Tallies[i].IfNeedBe > 0 {
 								{ " " }
@@ -206,7 +206,7 @@ templ voteForm(p PollPageProps) {
 				}
 			</div>
 			if p.MailEnabled {
-				<p class="mt-2 text-xs text-ink/60" id="email-hint">{ p.Loc.T("vote.email_hint") }</p>
+				<p class="mt-2 text-xs text-ink/70" id="email-hint">{ p.Loc.T("vote.email_hint") }</p>
 			}
 		</form>
 		// Leaving needs the edit link; a voter recognized by account

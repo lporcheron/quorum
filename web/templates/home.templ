@@ -52,7 +52,7 @@ templ Home(p HomeProps) {
 
 						<fieldset>
 							<legend class="lbl">{ p.Loc.T("create.dates_label") }</legend>
-							<p class="mt-1 text-sm text-ink/60" data-js-only hidden>{ p.Loc.T("create.calendar_hint") }</p>
+							<p class="mt-1 text-sm text-ink/70" data-js-only hidden>{ p.Loc.T("create.calendar_hint") }</p>
 							<div data-calendar hidden></div>
 							<div data-slots hidden
 								data-l10n-start={ p.Loc.T("create.start_label") }
@@ -65,7 +65,7 @@ templ Home(p HomeProps) {
 							></div>
 							<div data-option-inputs></div>
 							<noscript>
-								<p class="mt-1 text-sm text-ink/60">{ p.Loc.T("create.nojs_hint") }</p>
+								<p class="mt-1 text-sm text-ink/70">{ p.Loc.T("create.nojs_hint") }</p>
 								<div class="mt-2 space-y-2">
 									for _, o := range p.noscriptRows() {
 										<div class="flex flex-wrap gap-2">

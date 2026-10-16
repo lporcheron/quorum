@@ -66,14 +66,14 @@ templ InstanceAdminPage(p InstanceAdminProps) {
 			<h2 class="panel-title">{ p.Loc.T("instadmin.jobs") }</h2>
 			<p class="mt-2 font-mono text-sm">{ p.Loc.TN("instadmin.jobs_pending", int(p.PendingJobs)) }</p>
 			if len(p.DeadJobs) == 0 {
-				<p class="mt-2 text-sm text-ink/60">{ p.Loc.T("instadmin.no_dead_jobs") }</p>
+				<p class="mt-2 text-sm text-ink/70">{ p.Loc.T("instadmin.no_dead_jobs") }</p>
 			} else {
 				<ul class="mt-2 divide-y divide-ink/10 border-y border-ink/15">
 					for _, j := range p.DeadJobs {
 						<li class="py-2 text-sm">
 							<div class="flex flex-wrap items-center gap-3">
 								<span class="font-mono text-xs">#{ fmt.Sprintf("%d", j.ID) } { j.Type }</span>
-								<span class="font-mono text-xs text-ink/60">{ p.Loc.TN("instadmin.attempts", int(j.Attempts)) }</span>
+								<span class="font-mono text-xs text-ink/70">{ p.Loc.TN("instadmin.attempts", int(j.Attempts)) }</span>
 								<form method="post" action={ templ.URL(fmt.Sprintf("/admin/jobs/%d/retry", j.ID)) }>
 									@csrfField()
 									<button class="btn-link text-xs" type="submit">{ p.Loc.T("instadmin.retry") }</button>
@@ -84,7 +84,7 @@ templ InstanceAdminPage(p InstanceAdminProps) {
 								</form>
 							</div>
 							if j.LastError != "" {
-								<p class="mt-1 font-mono text-xs text-ink/60">{ j.LastError }</p>
+								<p class="mt-1 font-mono text-xs text-ink/70">{ j.LastError }</p>
 							}
 						</li>
 					}
@@ -99,9 +99,9 @@ templ InstanceAdminPage(p InstanceAdminProps) {
 					<li class="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
 						<span>
 							{ u.Name }
-							<span class="ml-2 font-mono text-xs text-ink/50">{ u.Email }</span>
+							<span class="ml-2 font-mono text-xs text-ink/70">{ u.Email }</span>
 						</span>
-						<span class="font-mono text-xs text-ink/60">{ u.CreatedAt }</span>
+						<span class="font-mono text-xs text-ink/70">{ u.CreatedAt }</span>
 					</li>
 				}
 			</ul>

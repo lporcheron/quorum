@@ -30,7 +30,7 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 	@layout(p.Loc, p.Space.Name+" — Quorum", p.User) {
 		<div class="mt-10 flex flex-wrap items-baseline justify-between gap-2">
 			<h1 class="font-display text-3xl font-semibold">{ p.Space.Name }</h1>
-			<span class="text-sm text-ink/60">{ p.Loc.T("space.settings_heading") }</span>
+			<span class="text-sm text-ink/70">{ p.Loc.T("space.settings_heading") }</span>
 		</div>
 		if p.Saved {
 			<p class="notice mt-4">{ p.Loc.T("admin.saved") }</p>
@@ -55,10 +55,10 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 					<li class="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
 						<span>
 							{ m.Name }
-							<span class="ml-2 font-mono text-xs text-ink/50">{ m.Email }</span>
+							<span class="ml-2 font-mono text-xs text-ink/70">{ m.Email }</span>
 						</span>
 						<span class="flex flex-wrap items-center gap-3">
-							<span class="font-mono text-xs text-ink/60">{ p.Loc.T("space.role_" + string(m.Role)) }</span>
+							<span class="font-mono text-xs text-ink/70">{ p.Loc.T("space.role_" + string(m.Role)) }</span>
 							if m.Role != space.RoleOwner {
 								if p.Role == space.RoleOwner {
 									<form method="post" action={ templ.URL(p.path("/members/" + fmt.Sprintf("%d", m.UserID) + "/role")) }>
@@ -95,7 +95,7 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 						<li class="flex items-center justify-between gap-3 py-2 text-sm">
 							<span class="font-mono text-xs">{ inv.Email }</span>
 							<span class="flex items-center gap-3">
-								<span class="font-mono text-xs text-ink/60">{ p.Loc.T("space.role_" + string(inv.Role)) }</span>
+								<span class="font-mono text-xs text-ink/70">{ p.Loc.T("space.role_" + string(inv.Role)) }</span>
 								<form method="post" action={ templ.URL(p.path("/invitations/" + fmt.Sprintf("%d", inv.ID) + "/cancel")) }>
 									@csrfField()
 									<button class="btn-link text-xs" type="submit">{ p.Loc.T("space.cancel_invite") }</button>
@@ -143,7 +143,7 @@ templ SpaceSettingsPage(p SpaceSettingsProps) {
 				<label class="block">
 					<span class="lbl">{ p.Loc.T("space.retention_label") }</span>
 					<input class="field" type="number" name="retention_days" min="0" max="3650" value={ fmt.Sprintf("%d", p.Space.RetentionDays) }/>
-					<span class="mt-1 block text-xs text-ink/60">{ p.Loc.T("space.retention_help") }</span>
+					<span class="mt-1 block text-xs text-ink/70">{ p.Loc.T("space.retention_help") }</span>
 				</label>
 				<button class="btn" type="submit">{ p.Loc.T("admin.save") }</button>
 			</form>

@@ -27,7 +27,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 		}
 		<div class="mt-8 flex flex-wrap items-baseline justify-between gap-2">
 			<h1 class="font-display text-3xl font-semibold tracking-tight">{ a.Poll.Title }</h1>
-			<span class="text-sm text-ink/60">{ a.Loc.T("admin.heading") }</span>
+			<span class="text-sm text-ink/70">{ a.Loc.T("admin.heading") }</span>
 		</div>
 		if a.Poll.Status == poll.StatusFinalized {
 			<div class="banner mt-6">
@@ -45,7 +45,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 						<button class="btn btn-sm btn-danger" type="submit" data-confirm={ a.Loc.T("admin.confirm_cancel_event") }>{ a.Loc.T("admin.cancel_event") }</button>
 					</form>
 				</div>
-				<p class="mt-2 text-xs text-ink/60">{ a.Loc.T("admin.cancel_help") }</p>
+				<p class="mt-2 text-xs text-ink/70">{ a.Loc.T("admin.cancel_help") }</p>
 			</div>
 		}
 		if a.Poll.Status == poll.StatusCancelled {
@@ -68,7 +68,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 		<section class="panel mt-6">
 			<h2 class="panel-title">{ a.Loc.T("admin.results_heading") }</h2>
 			if len(a.View.Participants) == 0 {
-				<p class="mt-2 text-sm text-ink/60">{ a.Loc.T("admin.no_votes_yet") }</p>
+				<p class="mt-2 text-sm text-ink/70">{ a.Loc.T("admin.no_votes_yet") }</p>
 			} else {
 				<div class="mt-3">
 					@matrix(grid)
@@ -97,7 +97,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				</form>
 			}
 			if a.Poll.Kind == poll.KindTimed {
-				<p class="mt-2 text-xs text-ink/60">{ a.Loc.TD("admin.times_in", map[string]any{"Zone": grid.TZName}) }</p>
+				<p class="mt-2 text-xs text-ink/70">{ a.Loc.TD("admin.times_in", map[string]any{"Zone": grid.TZName}) }</p>
 			}
 			<ul class="mt-3 divide-y divide-ink/10 border-y border-ink/15">
 				for i, o := range a.View.Options {
@@ -108,7 +108,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 								<span class="qwinbadge">{ a.Loc.T(winnerKey(a.Poll.Status)) }</span>
 							}
 						</span>
-						<span class="ml-auto font-mono text-xs tabular-nums text-ink/60">
+						<span class="ml-auto font-mono text-xs tabular-nums text-ink/70">
 							{ fmt.Sprintf("%d ✓", a.View.Tallies[i].Yes) }
 							if a.View.Tallies[i].IfNeedBe > 0 {
 								<span class="text-ifneedbe-text">{ fmt.Sprintf(" +%d", a.View.Tallies[i].IfNeedBe) }</span>
@@ -183,7 +183,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 		<section class="panel mt-6">
 			<h2 class="panel-title">{ a.Loc.T("admin.participants_heading") }</h2>
 			if len(a.View.Participants) == 0 {
-				<p class="mt-2 text-sm text-ink/60">{ a.Loc.T("admin.no_participants") }</p>
+				<p class="mt-2 text-sm text-ink/70">{ a.Loc.T("admin.no_participants") }</p>
 			} else {
 				<ul class="mt-2 divide-y divide-ink/10 border-y border-ink/15">
 					for _, pa := range a.View.Participants {
@@ -191,7 +191,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 							<span>
 								{ pa.Name }
 								if pa.Email != "" {
-									<span class="ml-2 font-mono text-xs text-ink/50">{ pa.Email }</span>
+									<span class="ml-2 font-mono text-xs text-ink/70">{ pa.Email }</span>
 								}
 							</span>
 							<form method="post" action={ templ.URL(a.adminPath("/participants/" + itoa(pa.ID) + "/delete")) }>
@@ -211,7 +211,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 					for _, c := range a.View.Comments {
 						<li class="border-l-2 border-ink/20 pl-3 text-sm">
 							<span class="font-semibold">{ c.AuthorName }</span>
-							<span class="ml-2 font-mono text-xs text-ink/50">{ Stamp(a.lang(), c.CreatedAt, a.Poll.TZ()) }</span>
+							<span class="ml-2 font-mono text-xs text-ink/70">{ Stamp(a.lang(), c.CreatedAt, a.Poll.TZ()) }</span>
 							<p class="mt-0.5 whitespace-pre-line">{ c.Body }</p>
 							<form method="post" action={ templ.URL(a.adminPath("/comments/" + itoa(c.ID) + "/delete")) }>
 								@csrfField()
@@ -273,12 +273,12 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				<form method="post" action={ templ.URL(a.adminPath("/regenerate")) }>
 					@csrfField()
 					<button class="btn btn-sm" type="submit" data-confirm={ a.Loc.T("admin.confirm_regenerate") }>{ a.Loc.T("admin.regenerate") }</button>
-					<span class="ml-2 text-ink/60">{ a.Loc.T("admin.regenerate_help") }</span>
+					<span class="ml-2 text-ink/70">{ a.Loc.T("admin.regenerate_help") }</span>
 				</form>
 				<form method="post" action={ templ.URL(a.adminPath("/delete")) }>
 					@csrfField()
 					<button class="btn btn-sm btn-danger" type="submit" data-confirm={ a.Loc.T("admin.confirm_delete_poll") }>{ a.Loc.T("admin.delete_poll") }</button>
-					<span class="ml-2 text-ink/60">{ a.Loc.T("admin.delete_help") }</span>
+					<span class="ml-2 text-ink/70">{ a.Loc.T("admin.delete_help") }</span>
 				</form>
 			</div>
 		</section>
