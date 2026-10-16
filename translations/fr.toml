@@ -774,7 +774,7 @@ other = "Résultats"
 other = "Personne n'a encore voté. Partagez le lien ci-dessus pour recueillir les réponses."
 
 [admin.times_in]
-other = "Horaires en {{.Zone}}, comme les résultats."
+other = "Horaires affichés et saisis en {{.Zone}}, comme les résultats."
 
 [admin.confirm_delete_option]
 other = "Supprimer cette option ? Ses votes seront perdus."

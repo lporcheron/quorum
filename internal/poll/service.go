@@ -505,7 +505,9 @@ func (s *Service) UpdateDetails(ctx context.Context, p Poll, in Details) error {
 }
 
 // AddOptions appends options to an existing poll (admin action).
-func (s *Service) AddOptions(ctx context.Context, p Poll, slots []TimedSlot, dates []Date) error {
+// Slot times are read in loc, the zone the organizer typed them in
+// (nil means the poll's own zone).
+func (s *Service) AddOptions(ctx context.Context, p Poll, slots []TimedSlot, dates []Date, loc *time.Location) error {
 	if p.Kind == KindTimed && len(dates) > 0 || p.Kind == KindAllDay && len(slots) > 0 {
 		return fmt.Errorf("%w: option kind does not match poll kind", ErrDuplicateOption)
 	}
@@ -517,7 +519,10 @@ func (s *Service) AddOptions(ctx context.Context, p Poll, slots []TimedSlot, dat
 		if err != nil {
 			return fmt.Errorf("max position: %w", err)
 		}
-		return insertOptions(ctx, q, p.ID, int(maxPos)+1, slots, dates, p.TZ())
+		if loc == nil {
+			loc = p.TZ()
+		}
+		return insertOptions(ctx, q, p.ID, int(maxPos)+1, slots, dates, loc)
 	})
 }
 

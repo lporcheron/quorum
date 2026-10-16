@@ -127,6 +127,9 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				<summary class="cursor-pointer text-sm font-semibold">{ a.Loc.T("admin.add_options_heading") }</summary>
 				<form method="post" action={ templ.URL(a.adminPath("/options")) } class="mt-2 space-y-2">
 					@csrfField()
+					if a.Poll.Kind == poll.KindTimed {
+						<input type="hidden" name="tz" value={ grid.TZName }/>
+					}
 					for range 3 {
 						<div class="flex flex-wrap gap-2">
 							<label class="block">

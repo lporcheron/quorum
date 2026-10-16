@@ -227,7 +227,7 @@ func TestOptionManagement(t *testing.T) {
 	if _, _, err := s.Join(ctx, p, Voter{Name: "Alice"}, map[int64]VoteValue{v.Options[0].ID: VoteYes}); err != nil {
 		t.Fatalf("Join: %v", err)
 	}
-	err := s.AddOptions(ctx, p, []TimedSlot{{Date: Date{2026, time.September, 14}, Hour: 19, Duration: 2 * time.Hour}}, nil)
+	err := s.AddOptions(ctx, p, []TimedSlot{{Date: Date{2026, time.September, 14}, Hour: 19, Duration: 2 * time.Hour}}, nil, nil)
 	if err != nil {
 		t.Fatalf("AddOptions: %v", err)
 	}
@@ -239,8 +239,19 @@ func TestOptionManagement(t *testing.T) {
 		t.Errorf("new option NoAnswer = %d, want 1", v.Tallies[2].NoAnswer)
 	}
 	// Kind mismatch is rejected.
-	if err := s.AddOptions(ctx, p, nil, []Date{{2026, time.September, 20}}); err == nil {
+	if err := s.AddOptions(ctx, p, nil, []Date{{2026, time.September, 20}}, nil); err == nil {
 		t.Error("all-day date accepted on a timed poll")
+	}
+
+	// Times typed by an organizer viewing another zone are read in that
+	// zone: 19:00 in New York (EDT) is 23:00 UTC, not 17:00 (Paris).
+	ny, _ := time.LoadLocation("America/New_York")
+	if err := s.AddOptions(ctx, p, []TimedSlot{{Date: Date{2026, time.September, 15}, Hour: 19, Duration: time.Hour}}, nil, ny); err != nil {
+		t.Fatalf("AddOptions in New York: %v", err)
+	}
+	v, _ = s.View(ctx, p)
+	if got, want := v.Options[3].StartsAt, time.Date(2026, time.September, 15, 23, 0, 0, 0, time.UTC); !got.Equal(want) {
+		t.Errorf("New York slot starts %v, want %v", got, want)
 	}
 
 	// Removing an option cascades its votes away.
@@ -248,7 +259,7 @@ func TestOptionManagement(t *testing.T) {
 		t.Fatalf("RemoveOption: %v", err)
 	}
 	v, _ = s.View(ctx, p)
-	if len(v.Options) != 2 {
+	if len(v.Options) != 3 {
 		t.Fatalf("len(options) = %d after removal", len(v.Options))
 	}
 	for _, m := range v.Votes {

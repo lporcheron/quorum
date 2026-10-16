@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/lporcheron/quorum/internal/poll"
 	"github.com/lporcheron/quorum/internal/space"
@@ -124,13 +125,24 @@ func (h *Handler) AddOptions(w http.ResponseWriter, r *http.Request) {
 	}
 	slots, dates, err := parseOptionRows(r.PostForm["option_date"], r.PostForm["option_start"], r.PostForm["option_duration"], p.Kind)
 	if err == nil {
-		err = h.polls.AddOptions(r.Context(), p, slots, dates)
+		err = h.polls.AddOptions(r.Context(), p, slots, dates, entryZone(r.PostForm.Get("tz"), p))
 	}
 	if err != nil {
 		h.domainError(w, r, err)
 		return
 	}
 	redirect(w, r, base+"?saved=1")
+}
+
+// entryZone is the zone the organizer typed new slot times in: the one
+// the admin page displayed (posted back by the form), else the poll's.
+func entryZone(tz string, p poll.Poll) *time.Location {
+	if p.Kind == poll.KindTimed && poll.ValidTimezone(tz) {
+		if loc, err := time.LoadLocation(tz); err == nil {
+			return loc
+		}
+	}
+	return p.TZ()
 }
 
 // pathID parses a numeric path segment.
