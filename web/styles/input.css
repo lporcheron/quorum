@@ -365,6 +365,17 @@
 	.slot-row { display: flex; align-items: center; gap: --spacing(2); margin-top: --spacing(1.5); }
 }
 
+/* Fingers need 44 px; mice keep the dense layout. In the components
+ * layer so a utility such as `block` still wins. */
+@layer components {
+	@media (pointer: coarse) {
+		.seg-opt, .btn, .cal-nav { min-height: 44px; }
+		.seg-opt, .btn { display: inline-flex; align-items: center; }
+		.cal-nav { min-width: 44px; }
+		.btn-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 --spacing(1); }
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important; }
 }
