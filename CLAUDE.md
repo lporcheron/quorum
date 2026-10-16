@@ -20,7 +20,9 @@ after each.
   downloaded by the Makefile. No `package.json` ever.
 - No SPA. Server-rendered HTML (templ) + HTMX 2.x + Alpine.js (local
   UI state only), all served locally, no CDN. Custom JS < 15 KB
-  uncompressed. Viewing and voting must work without JS.
+  uncompressed as shipped (the minified `web/static/js/quorum.js`;
+  checked by a test in `cmd/jsmin`). Viewing and voting must work
+  without JS.
 - No external infra dependency. SQLite default; Postgres opt-in via
   `DATABASE_URL`; SMTP optional (without it, email features are off
   and the UI says so).
@@ -43,7 +45,9 @@ catalog at M5) · slog JSON · stdlib testing + httptest.
 ## Code conventions
 
 - Layout: `cmd/quorum/`, `internal/{config,server,handler,poll,space,auth,mail,store,ids,i18n}`,
-  `web/` (templates + static), `migrations/`, `translations/`.
+  `web/` (templates, static, `styles/` Tailwind input, `scripts/` JS
+  source), `migrations/`, `translations/`. Edit `web/scripts/quorum.js`,
+  never the generated `web/static/js/quorum.js`.
 - Handlers are thin: parse → domain service → render. Business logic
   lives in domain packages (`poll`, `space`, …), testable without HTTP.
 - Explicit constructor injection. No DI container, no globals, no `init()`.
@@ -110,7 +114,12 @@ without apologizing.
 - `make dev` — live-reload dev loop (templ watch + tailwind watch + rerun)
 - `make test` — `go test ./...`
 - `make lint` — golangci-lint (pinned version, auto-downloaded)
-- `make generate` — templ generate + sqlc generate
+- `make generate` — `make js` + templ generate + sqlc generate
+- `make js` — minify `web/scripts/quorum.js` into the committed
+  `web/static/js/quorum.js` (`cmd/jsmin`, no dependency); `make dev`
+  does not watch it, rerun it after editing the script
+- `make css` — Tailwind build into the committed `web/static/css/app.css`
+- `make test-postgres` — the suite against a throwaway PostgreSQL
 - Tool binaries (templ, sqlc, goose, tailwind CLI, golangci-lint) are
   version-pinned and fetched by the Makefile into `.tools/` — never
   assume they are on PATH, never `npm install` anything.
