@@ -10,7 +10,8 @@ type Tally struct {
 	No       int
 	NoAnswer int
 	// Winner marks the best option(s): most "yes", then most
-	// "if need be" as tiebreaker. Ties share the crown.
+	// "if need be" as tiebreaker. Ties share the crown. Once the poll is
+	// decided, it marks the chosen option instead (see MarkDecision).
 	Winner bool
 }
 
@@ -61,4 +62,20 @@ func ComputeTallies(options []Option, participantCount int, votes []VoteRecord) 
 		}
 	}
 	return tallies
+}
+
+// MarkDecision makes the highlight follow the organizer's decision
+// rather than the vote count: a finalized poll crowns its chosen option
+// (even if another one leads), a cancelled one crowns nothing.
+func MarkDecision(tallies []Tally, p Poll) {
+	switch p.Status {
+	case StatusFinalized:
+		for i := range tallies {
+			tallies[i].Winner = tallies[i].OptionID == p.FinalizedOptionID
+		}
+	case StatusCancelled:
+		for i := range tallies {
+			tallies[i].Winner = false
+		}
+	}
 }

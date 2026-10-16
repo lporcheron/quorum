@@ -99,7 +99,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 						<span>
 							{ OptionLabel(a.lang(), o, grid.TZ) }
 							if a.View.Tallies[i].Winner {
-								<span class="qwinbadge">{ a.Loc.T("poll.winner") }</span>
+								<span class="qwinbadge">{ a.Loc.T(winnerKey(a.Poll.Status)) }</span>
 							}
 						</span>
 						<span class="ml-auto font-mono text-xs tabular-nums text-ink/60">

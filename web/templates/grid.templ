@@ -166,7 +166,7 @@ templ voteForm(p PollPageProps) {
 						<div class="min-w-40 flex-1">
 							<span class="text-sm">{ OptionLabel(p.lang(), o, p.TZ) }</span>
 							if p.View.Tallies[i].Winner {
-								<span class="qwinbadge">{ p.Loc.T("poll.winner") }</span>
+								<span class="qwinbadge">{ p.Loc.T(winnerKey(p.Poll.Status)) }</span>
 							}
 						</div>
 						<span class="font-mono text-xs tabular-nums text-ink/60">

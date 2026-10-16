@@ -274,6 +274,7 @@ func (s *Service) View(ctx context.Context, p Poll) (View, error) {
 		m[r.OptionID] = val
 	}
 	v.Tallies = ComputeTallies(v.Options, len(v.Participants), records)
+	MarkDecision(v.Tallies, p)
 
 	crows, err := s.store.ListPollComments(ctx, p.ID)
 	if err != nil {

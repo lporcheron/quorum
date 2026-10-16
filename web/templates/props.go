@@ -245,6 +245,15 @@ type ErrorProps struct {
 
 func itoa(n int64) string { return fmt.Sprintf("%d", n) }
 
+// winnerKey labels the highlighted option: the vote leader while the
+// poll runs, the organizer's pick once it is decided.
+func winnerKey(st poll.Status) string {
+	if st == poll.StatusFinalized {
+		return "poll.final_choice"
+	}
+	return "poll.winner"
+}
+
 func hasWinner(tallies []poll.Tally) bool {
 	for _, t := range tallies {
 		if t.Winner {

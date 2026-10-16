@@ -68,3 +68,29 @@ func TestNoVotesNoWinner(t *testing.T) {
 		}
 	}
 }
+
+// TestMarkDecision: once decided, the highlight is the organizer's
+// pick, not the vote leader; a cancelled event highlights nothing.
+func TestMarkDecision(t *testing.T) {
+	leaderFirst := func() []Tally {
+		return []Tally{{OptionID: 1, Yes: 3, Winner: true}, {OptionID: 2, Yes: 1}}
+	}
+
+	live := leaderFirst()
+	MarkDecision(live, Poll{Status: StatusLive})
+	if !live[0].Winner || live[1].Winner {
+		t.Errorf("live: %+v, want the vote leader", live)
+	}
+
+	final := leaderFirst()
+	MarkDecision(final, Poll{Status: StatusFinalized, FinalizedOptionID: 2})
+	if final[0].Winner || !final[1].Winner {
+		t.Errorf("finalized: %+v, want only the chosen option", final)
+	}
+
+	cancelled := leaderFirst()
+	MarkDecision(cancelled, Poll{Status: StatusCancelled, FinalizedOptionID: 2})
+	if cancelled[0].Winner || cancelled[1].Winner {
+		t.Errorf("cancelled: %+v, want no highlight", cancelled)
+	}
+}
