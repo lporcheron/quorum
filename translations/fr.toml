@@ -1,6 +1,3 @@
-[home.title]
-other = "Quorum"
-
 [home.tagline]
 other = "Proposez des dates. Partagez un lien. Comptez les voix."
 
@@ -412,10 +409,10 @@ other = "Si cette adresse peut se connecter ici, un lien est en route. Il foncti
 other = "Aucune méthode de connexion n'est encore configurée sur cette instance. Son administrateur peut ajouter un fournisseur d'identité ou un serveur email."
 
 [login.magic_subject]
-other = "Votre lien de connexion — Quorum"
+other = "Votre lien de connexion — {{.Instance}}"
 
 [login.magic_body]
-other = "Ouvrez ce lien pour vous connecter à Quorum :\n\n{{.Link}}\n\nIl est valable 15 minutes et fonctionne une seule fois. Si vous n'avez rien demandé, ignorez cet email."
+other = "Ouvrez ce lien pour vous connecter à {{.Instance}} :\n\n{{.Link}}\n\nIl est valable 15 minutes et fonctionne une seule fois. Si vous n'avez rien demandé, ignorez cet email."
 
 # ---- Dashboard ----
 
@@ -582,10 +579,10 @@ other = "Invitations en attente"
 other = "Annuler"
 
 [space.invite_subject]
-other = "Vous êtes invité dans {{.Space}} — Quorum"
+other = "Vous êtes invité dans {{.Space}} — {{.Instance}}"
 
 [space.invite_body]
-other = "Vous êtes invité à rejoindre l'espace {{.Space}} sur Quorum.\n\nOuvrez ce lien pour accepter :\n\n{{.Link}}\n\nIl est valable 7 jours et fonctionne une seule fois."
+other = "Vous êtes invité à rejoindre l'espace {{.Space}} sur {{.Instance}}.\n\nOuvrez ce lien pour accepter :\n\n{{.Link}}\n\nIl est valable 7 jours et fonctionne une seule fois."
 
 [invitation.heading]
 other = "Rejoindre {{.Space}}"

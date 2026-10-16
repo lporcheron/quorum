@@ -32,7 +32,7 @@ type LoginProps struct {
 }
 
 templ LoginPage(p LoginProps) {
-	@layout(p.Loc, p.Loc.T("login.heading")+" — Quorum", p.User) {
+	@layout(p.Loc, pageTitle(ctx, p.Loc.T("login.heading")), p.User) {
 		<div class="mx-auto max-w-md py-16">
 			<h1 class="font-display text-3xl font-semibold">{ p.Loc.T("login.heading") }</h1>
 			<p class="mt-2 text-sm text-ink/70">{ p.Loc.T("login.blurb") }</p>

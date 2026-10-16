@@ -52,7 +52,7 @@ func newFixture(t *testing.T) *fixture {
 	f.polls = poll.NewService(st, clock)
 	users := auth.NewService(st, clock, auth.Policy{})
 	notifier := notify.New(log, job.NewQueue(st, clock), enabledMailer{}, f.polls, users, tr,
-		"https://quorum.example", "quorum@example.com", clock)
+		"https://quorum.example", "quorum@example.com", nil, clock)
 	f.runner = New(log, f.polls, notifier, st, clock)
 	return f
 }

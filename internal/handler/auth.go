@@ -163,8 +163,8 @@ func (h *Handler) RequestMagicLink(w http.ResponseWriter, r *http.Request) {
 	err := h.auth.RequestMagicLink(r.Context(), r.PostForm.Get("email"), next(r), func(email, token string) error {
 		link := h.baseURL + "/auth/email/callback?token=" + token
 		return h.sendMail(r.Context(), email,
-			loc.T("login.magic_subject"),
-			loc.TD("login.magic_body", map[string]any{"Link": link}),
+			loc.TD("login.magic_subject", map[string]any{"Instance": h.settings.InstanceName(r.Context())}),
+			loc.TD("login.magic_body", map[string]any{"Link": link, "Instance": h.settings.InstanceName(r.Context())}),
 			loc.T("nav.login"), link,
 		)
 	})

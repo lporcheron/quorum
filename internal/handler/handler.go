@@ -158,7 +158,7 @@ func (h *Handler) allow(w http.ResponseWriter, r *http.Request, l *ratelimit.Lim
 // Only capability-carrying mail (magic links, invitations, guest edit
 // links) goes through here; notifications ride the job queue.
 func (h *Handler) sendMail(ctx context.Context, to, subject, body, ctaLabel, ctaURL string) error {
-	html, err := templates.RenderEmail(ctx, subject, body, ctaLabel, ctaURL)
+	html, err := templates.RenderEmail(templates.WithInstanceName(ctx, h.settings.InstanceName(ctx)), subject, body, ctaLabel, ctaURL)
 	if err != nil {
 		return err
 	}

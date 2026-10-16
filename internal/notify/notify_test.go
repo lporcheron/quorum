@@ -55,7 +55,7 @@ func newFixture(t *testing.T) *fixture {
 	f := &fixture{ctx: context.Background(), polls: poll.NewService(st, clock), mailer: &recordingMailer{}}
 	users := auth.NewService(st, clock, auth.Policy{})
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	f.n = New(log, job.NewQueue(st, clock), f.mailer, f.polls, users, tr, "https://quorum.example", "quorum@example.com", clock)
+	f.n = New(log, job.NewQueue(st, clock), f.mailer, f.polls, users, tr, "https://quorum.example", "quorum@example.com", nil, clock)
 	f.p, _, err = f.polls.Create(f.ctx, poll.NewPoll{
 		Title: "Retro", Kind: poll.KindTimed, Timezone: "Europe/Paris",
 		Slots: []poll.TimedSlot{

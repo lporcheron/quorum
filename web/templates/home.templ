@@ -7,10 +7,10 @@ import "fmt"
 // same field names from static rows.
 templ Home(p HomeProps) {
 	{{ d := p.draft() }}
-	@layout(p.Loc, p.Loc.T("home.title"), p.User) {
+	@layout(p.Loc, instanceName(ctx), p.User) {
 		<div class="mx-auto max-w-2xl">
 			<div class="pt-16 pb-10">
-				<h1 class="font-display text-5xl font-semibold tracking-tight">{ p.Loc.T("home.title") }</h1>
+				<h1 class="font-display text-5xl font-semibold tracking-tight">{ instanceName(ctx) }</h1>
 				<p class="mt-4 border-l-2 border-ink pl-4 text-xl">{ p.Loc.T("home.tagline") }</p>
 				<p class="mt-3 max-w-prose text-ink/70">{ p.Loc.T("home.blurb") }</p>
 			</div>

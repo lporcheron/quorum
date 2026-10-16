@@ -33,7 +33,7 @@ func languageName(lang string) string {
 }
 
 templ AccountPage(p AccountProps) {
-	@layout(p.Loc, p.Loc.T("account.heading")+" — Quorum", p.User) {
+	@layout(p.Loc, pageTitle(ctx, p.Loc.T("account.heading")), p.User) {
 		<div class="mx-auto max-w-xl">
 			<h1 class="mt-10 font-display text-3xl font-semibold">{ p.Loc.T("account.heading") }</h1>
 

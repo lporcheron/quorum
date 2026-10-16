@@ -22,7 +22,7 @@ templ pollMeta(p PollPageProps) {
 
 // PollPage is the public poll page: header, grid, comments.
 templ PollPage(p PollPageProps) {
-	@layoutWithMeta(p.Loc, p.Poll.Title+" — Quorum", p.User, pollMeta(p)) {
+	@layoutWithMeta(p.Loc, pageTitle(ctx, p.Poll.Title), p.User, pollMeta(p)) {
 		if p.Updated {
 			<p role="status" class="notice mt-6">{ p.Loc.T("vote.updated") }</p>
 		}

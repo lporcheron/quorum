@@ -33,7 +33,7 @@ type DashboardProps struct {
 }
 
 templ DashboardPage(p DashboardProps) {
-	@layout(p.Loc, p.Current.Name+" — Quorum", p.User) {
+	@layout(p.Loc, pageTitle(ctx, p.Current.Name), p.User) {
 		<div class="mt-10 flex flex-wrap items-baseline justify-between gap-3">
 			<h1 class="font-display text-3xl font-semibold">{ p.Current.Name }</h1>
 			<div class="flex flex-wrap items-center gap-3 text-sm">

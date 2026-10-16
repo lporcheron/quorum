@@ -1066,7 +1066,7 @@ func SpaceSettingsPage(p SpaceSettingsProps) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layout(p.Loc, p.Space.Name+" — Quorum", p.User).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout(p.Loc, pageTitle(ctx, p.Space.Name), p.User).Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -1223,7 +1223,7 @@ func InvitationPage(p InvitationProps) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = layoutWithMeta(p.Loc, p.Loc.TD("invitation.heading", map[string]any{"Space": p.SpaceName})+" — Quorum", p.User, noindexMeta()).Render(templ.WithChildren(ctx, templ_7745c5c3_Var56), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layoutWithMeta(p.Loc, pageTitle(ctx, p.Loc.TD("invitation.heading", map[string]any{"Space": p.SpaceName})), p.User, noindexMeta()).Render(templ.WithChildren(ctx, templ_7745c5c3_Var56), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

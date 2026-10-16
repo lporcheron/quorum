@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -170,5 +171,52 @@ outer:
 			}
 		}
 		t.Errorf("catalog key %q is referenced nowhere; delete it or use it", key)
+	}
+}
+
+// TestNoMissingKeys is the other direction: every message id the code
+// asks for literally exists in the source catalog. A missing one
+// renders as the raw id ("home.title") on the page.
+func TestNoMissingKeys(t *testing.T) {
+	raw, err := translations.FS.ReadFile("en.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog := string(raw)
+	used := regexp.MustCompile(`(?:\.T|\.TD|\.TN|winnerKey|msgID|Key)\(?"([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)"|"((?:error|login|admin|poll|vote|space|account)\.[a-z0-9_.]+)"`)
+	root := filepath.Join("..", "..")
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			switch d.Name() {
+			case ".git", ".tools", "bin", "node_modules":
+				return fs.SkipDir
+			}
+			return nil
+		}
+		name := d.Name()
+		if strings.HasSuffix(name, "_templ.go") || strings.HasSuffix(name, "_test.go") ||
+			!strings.HasSuffix(name, ".templ") && !strings.HasSuffix(name, ".go") {
+			return nil
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		for _, m := range used.FindAllStringSubmatch(string(b), -1) {
+			key := m[1] + m[2]
+			if strings.HasSuffix(key, ".") || strings.HasSuffix(key, "_") || strings.Contains(key, ".go") || strings.Contains(key, ".toml") {
+				continue
+			}
+			if !strings.Contains(catalog, "["+key+"]") {
+				t.Errorf("%s asks for %q, which en.toml does not define", path, key)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

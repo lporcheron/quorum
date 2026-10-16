@@ -42,20 +42,33 @@ type Notifier struct {
 	tr      *i18n.Translator
 	baseURL string
 	from    string
-	now     func() time.Time
+	// instance names the instance in email footers.
+	instance func(context.Context) string
+	now      func() time.Time
 }
 
-// New wires a Notifier; now is injectable for tests.
+// New wires a Notifier; instance and now may be nil (the default name,
+// the real clock).
 func New(log *slog.Logger, queue *job.Queue, mailer mail.Mailer, polls *poll.Service,
-	users *auth.Service, tr *i18n.Translator, baseURL, from string, now func() time.Time,
+	users *auth.Service, tr *i18n.Translator, baseURL, from string,
+	instance func(context.Context) string, now func() time.Time,
 ) *Notifier {
 	if now == nil {
 		now = time.Now
 	}
+	if instance == nil {
+		instance = func(context.Context) string { return "Quorum" }
+	}
 	return &Notifier{
 		log: log, queue: queue, mailer: mailer, polls: polls, users: users,
-		tr: tr, baseURL: strings.TrimSuffix(baseURL, "/"), from: from, now: now,
+		tr: tr, baseURL: strings.TrimSuffix(baseURL, "/"), from: from, instance: instance, now: now,
 	}
+}
+
+// render wraps body in the shared email shell, signed with the
+// instance's name.
+func (n *Notifier) render(ctx context.Context, subject, body, ctaLabel, ctaURL string) (string, error) {
+	return templates.RenderEmail(templates.WithInstanceName(ctx, n.instance(ctx)), subject, body, ctaLabel, ctaURL)
 }
 
 // Handlers registers the job types this package executes.
@@ -227,7 +240,7 @@ func (n *Notifier) pollFor(ctx context.Context, publicID string) (poll.Poll, boo
 }
 
 func (n *Notifier) send(ctx context.Context, to, subject, body, ctaLabel, ctaURL string) error {
-	html, err := templates.RenderEmail(ctx, subject, body, ctaLabel, ctaURL)
+	html, err := n.render(ctx, subject, body, ctaLabel, ctaURL)
 	if err != nil {
 		return fmt.Errorf("render email: %w", err)
 	}
@@ -336,7 +349,7 @@ func (n *Notifier) handleEvent(ctx context.Context, raw []byte) error {
 		attachment.Content = ics.Invite(p, option, payload.Sequence, org, attendees, n.baseURL, n.now())
 	}
 
-	html, err := templates.RenderEmail(ctx, subject, body, loc.T("email.cta_open"), n.baseURL+"/polls/"+p.PublicID)
+	html, err := n.render(ctx, subject, body, loc.T("email.cta_open"), n.baseURL+"/polls/"+p.PublicID)
 	if err != nil {
 		return fmt.Errorf("render email: %w", err)
 	}

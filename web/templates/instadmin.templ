@@ -36,7 +36,7 @@ type InstanceAdminProps struct {
 }
 
 templ InstanceAdminPage(p InstanceAdminProps) {
-	@layout(p.Loc, p.Loc.T("instadmin.heading")+" — Quorum", p.User) {
+	@layout(p.Loc, pageTitle(ctx, p.Loc.T("instadmin.heading")), p.User) {
 		<h1 class="mt-10 font-display text-3xl font-semibold">{ p.Loc.T("instadmin.heading") }</h1>
 		if p.Saved {
 			<p role="status" class="notice mt-4">{ p.Loc.T("admin.saved") }</p>

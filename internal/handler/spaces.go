@@ -350,8 +350,8 @@ func (h *Handler) InviteMember(w http.ResponseWriter, r *http.Request) {
 	if h.mailer.Enabled() {
 		loc := h.locale(r)
 		err := h.sendMail(r.Context(), email,
-			loc.TD("space.invite_subject", map[string]any{"Space": sp.Name}),
-			loc.TD("space.invite_body", map[string]any{"Space": sp.Name, "Link": link}),
+			loc.TD("space.invite_subject", map[string]any{"Space": sp.Name, "Instance": h.settings.InstanceName(r.Context())}),
+			loc.TD("space.invite_body", map[string]any{"Space": sp.Name, "Link": link, "Instance": h.settings.InstanceName(r.Context())}),
 			loc.T("invitation.accept"), link,
 		)
 		if err != nil {

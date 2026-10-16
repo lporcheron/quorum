@@ -115,7 +115,7 @@ func run(ctx context.Context, getenv func(string) string, logOut io.Writer) erro
 	}
 
 	queue := job.NewQueue(st, nil)
-	notifier := notify.New(log, queue, mailer, polls, authsvc, tr, cfg.BaseURL, cfg.SMTP.From, nil)
+	notifier := notify.New(log, queue, mailer, polls, authsvc, tr, cfg.BaseURL, cfg.SMTP.From, settings.InstanceName, nil)
 	worker := job.NewWorker(queue, log, notifier.Handlers())
 	housekeeping := maintenance.New(log, polls, notifier, st, nil)
 	background := make(chan struct{}, 2)

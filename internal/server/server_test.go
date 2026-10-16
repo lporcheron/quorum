@@ -56,7 +56,7 @@ func newTestServer(t *testing.T) (*httptest.Server, *testMailer) {
 	sessions := auth.NewSessionManager(db, cfg.BaseURL, storetest.Dialect())
 	mailer := &testMailer{}
 	queue := job.NewQueue(st, nil)
-	notifier := notify.New(log, queue, mailer, polls, authsvc, tr, cfg.BaseURL, "quorum@example.com", nil)
+	notifier := notify.New(log, queue, mailer, polls, authsvc, tr, cfg.BaseURL, "quorum@example.com", settings.InstanceName, nil)
 	h := handler.New(handler.Deps{
 		Log: log, DB: db, Store: st, Translator: tr,
 		Polls: polls, Spaces: spaces, Auth: authsvc,

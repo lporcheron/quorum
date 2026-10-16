@@ -55,6 +55,17 @@ func instanceName(ctx context.Context) string {
 	return "Quorum"
 }
 
+// WithInstanceName is the part of the chrome an email needs: the name
+// its footer signs with.
+func WithInstanceName(ctx context.Context, name string) context.Context {
+	return context.WithValue(ctx, ctxInstanceName, name)
+}
+
+// pageTitle suffixes a page title with the instance's name.
+func pageTitle(ctx context.Context, title string) string {
+	return title + " — " + instanceName(ctx)
+}
+
 func currentPath(ctx context.Context) string {
 	v, _ := ctx.Value(ctxCurrentPath).(string)
 	return v
