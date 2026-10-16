@@ -104,7 +104,7 @@ templ commentsSection(p PollPageProps) {
 			</ul>
 			<form method="post" action={ templ.URL(p.pollPath("/comments")) } class="mt-5 space-y-2" data-unsaved-guard id="comment">
 				if p.CommentError != "" {
-					<p class="error" role="alert">{ p.CommentError }</p>
+					<p class="error" role="alert" id="comment-error">{ p.CommentError }</p>
 				}
 				switch  {
 					case p.Me != nil && p.EditToken != "":
@@ -115,12 +115,12 @@ templ commentsSection(p PollPageProps) {
 					default:
 						<label class="block">
 							<span class="lbl">{ p.Loc.T("comments.name_label") }</span>
-							<input class="field" type="text" name="author_name" required value={ commentName(p) }/>
+							<input class="field" type="text" name="author_name" autocomplete="name" required value={ commentName(p) } { fieldAttrs(p.CommentErrorField == "name", "comment-error")... }/>
 						</label>
 				}
 				<label class="block">
 					<span class="lbl">{ p.Loc.T("comments.body_label") }</span>
-					<textarea class="field w-full" name="body" rows="2" required>{ p.CommentBody }</textarea>
+					<textarea class="field w-full" name="body" rows="2" required { fieldAttrs(p.CommentErrorField == "body", "comment-error")... }>{ p.CommentBody }</textarea>
 				</label>
 				<button class="btn" type="submit">{ p.Loc.T("comments.submit") }</button>
 			</form>

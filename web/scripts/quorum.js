@@ -123,6 +123,15 @@
 		if (to) ($("input:checked", to) || $("input", to)).focus();
 	});
 
+	// A refused form: land on the field at fault, else on the message.
+	(() => {
+		var n = $("[aria-invalid=true]") || $(".error[role=alert]");
+		if (!n) return;
+		for (var d = n.closest("details"); d; d = d.parentNode.closest("details")) d.open = true;
+		if (!n.matches("input, textarea, select")) n.tabIndex = -1;
+		n.focus();
+	})();
+
 	// switchers apply on change (button kept for no-JS)
 
 	on("change", (ev) => {

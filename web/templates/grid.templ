@@ -172,7 +172,7 @@ templ voteForm(p PollPageProps) {
 				}
 			</h2>
 			if p.VoteError != "" {
-				<p class="error mt-3" role="alert">{ p.VoteError }</p>
+				<p class="error mt-3" role="alert" id="vote-error">{ p.VoteError }</p>
 			}
 			<div class="mt-3 divide-y divide-ink/10 border-y border-ink/15" data-vote-rows>
 				for i, o := range p.View.Options {
@@ -197,15 +197,15 @@ templ voteForm(p PollPageProps) {
 			<div class="mt-4 flex flex-wrap items-end gap-3">
 				<label class="block">
 					<span class="lbl">{ p.Loc.T("vote.name_label") }</span>
-					<input class="field" type="text" name="name" required value={ meName(p) }/>
+					<input class="field" type="text" name="name" id="vote-name" autocomplete="name" required value={ meName(p) } { fieldAttrs(p.VoteErrorField == "name", "vote-error")... }/>
 				</label>
 				<label class="block">
 					if p.Poll.RequireVoterEmail {
 						<span class="lbl">{ p.Loc.T("vote.email_label") }</span>
-						<input class="field" type="email" name="email" required value={ meEmail(p) } aria-describedby={ emailHintID(p) }/>
+						<input class="field" type="email" name="email" id="vote-email" autocomplete="email" required value={ meEmail(p) } { fieldAttrs(p.VoteErrorField == "email", "vote-error", emailHintID(p))... }/>
 					} else {
 						<span class="lbl">{ p.Loc.T("vote.email_optional") }</span>
-						<input class="field" type="email" name="email" value={ meEmail(p) } aria-describedby={ emailHintID(p) }/>
+						<input class="field" type="email" name="email" id="vote-email" autocomplete="email" value={ meEmail(p) } { fieldAttrs(p.VoteErrorField == "email", "vote-error", emailHintID(p))... }/>
 					}
 				</label>
 				if p.Me != nil {

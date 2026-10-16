@@ -408,6 +408,24 @@ func errStatus(err error) (int, string) {
 	return http.StatusInternalServerError, "error.internal"
 }
 
+// errField names the form field a validation error is about, so the
+// re-rendered form can mark it; "" when the error is not about one.
+func errField(err error) string {
+	switch {
+	case errors.Is(err, poll.ErrTitleRequired):
+		return "title"
+	case errors.Is(err, poll.ErrBadVideoURL):
+		return "video_url"
+	case errors.Is(err, poll.ErrNameRequired):
+		return "name"
+	case errors.Is(err, poll.ErrEmailRequired), errors.Is(err, poll.ErrBadEmail):
+		return "email"
+	case errors.Is(err, poll.ErrBodyRequired):
+		return "body"
+	}
+	return ""
+}
+
 // domainError renders the mapped error page, logging server faults.
 func (h *Handler) domainError(w http.ResponseWriter, r *http.Request, err error) {
 	status, msgID := errStatus(err)

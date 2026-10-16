@@ -3,7 +3,10 @@ package templates
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
+
+	"github.com/a-h/templ"
 
 	"github.com/lporcheron/quorum/internal/auth"
 	"github.com/lporcheron/quorum/internal/i18n"
@@ -24,6 +27,8 @@ type HomeProps struct {
 	// SpaceName is where a signed-in creator's poll will land.
 	SpaceName string
 	Error     string // localized message after a failed submission
+	// ErrorField names the form field the refusal is about, if any.
+	ErrorField string
 	// Submitted, when set, echoes a refused form back in full — the
 	// calendar picks its options up again, so nothing is lost.
 	Submitted *CreateDraft
@@ -106,11 +111,15 @@ type PollPageProps struct {
 	// After a refused submission the page is rendered again with the
 	// message in place and what the visitor typed: VoteError/Draft for
 	// the ballot, CommentError/CommentName/CommentBody for a comment.
-	VoteError    string
-	Draft        *VoteDraft
-	CommentError string
-	CommentName  string
-	CommentBody  string
+	VoteError string
+	// VoteErrorField / CommentErrorField name the field a refusal is
+	// about ("name", "email", "body"), if any.
+	VoteErrorField    string
+	CommentErrorField string
+	Draft             *VoteDraft
+	CommentError      string
+	CommentName       string
+	CommentBody       string
 }
 
 // VoteDraft is a ballot echoed back after a refused submission.
@@ -342,4 +351,24 @@ func commentName(p PollPageProps) string {
 		return p.User.Name
 	}
 	return ""
+}
+
+// fieldAttrs ties a field to its hints and, when the last refusal was
+// about it, marks it invalid and points it at the error message.
+func fieldAttrs(invalid bool, errID string, hintIDs ...string) templ.Attributes {
+	a := templ.Attributes{}
+	var ids []string
+	if invalid {
+		a["aria-invalid"] = "true"
+		ids = append(ids, errID)
+	}
+	for _, h := range hintIDs {
+		if h != "" {
+			ids = append(ids, h)
+		}
+	}
+	if len(ids) > 0 {
+		a["aria-describedby"] = strings.Join(ids, " ")
+	}
+	return a
 }

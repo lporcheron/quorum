@@ -19,12 +19,12 @@ templ Home(p HomeProps) {
 				<section class="border-t border-ink/15 pt-8">
 					<h2 class="font-display text-2xl font-semibold">{ p.Loc.T("create.heading") }</h2>
 					if p.Error != "" {
-						<p class="error mt-4" role="alert">{ p.Error }</p>
+						<p class="error mt-4" role="alert" id="create-error">{ p.Error }</p>
 					}
 					<form method="post" action="/polls" class="mt-5 space-y-5" data-create-form data-initial-options={ p.draftOptionsJSON() }>
 						<label class="block">
 							<span class="lbl">{ p.Loc.T("create.title_label") }</span>
-							<input class="field w-full" type="text" name="title" required maxlength="200" placeholder={ p.Loc.T("create.title_placeholder") } value={ d.Title }/>
+							<input class="field w-full" type="text" name="title" required maxlength="200" placeholder={ p.Loc.T("create.title_placeholder") } value={ d.Title } { fieldAttrs(p.ErrorField == "title", "create-error")... }/>
 						</label>
 
 						<fieldset>
@@ -100,7 +100,7 @@ templ Home(p HomeProps) {
 								</label>
 								<label class="block">
 									<span class="lbl">{ p.Loc.T("create.video_label") }</span>
-									<input class="field w-full" type="url" name="video_url" maxlength="500" value={ d.VideoURL }/>
+									<input class="field w-full" type="url" name="video_url" maxlength="500" value={ d.VideoURL } { fieldAttrs(p.ErrorField == "video_url", "create-error")... }/>
 								</label>
 								<label class="flex items-center gap-2 text-sm">
 									<input type="checkbox" name="hide_participants" value="1" checked?={ d.HideParticipants }/>

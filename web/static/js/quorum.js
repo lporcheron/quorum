@@ -94,6 +94,13 @@ ev.preventDefault();
 var segs=$$("[data-seg]",seg.form||document),to=segs[segs.indexOf(seg)+step];
 if(to)($("input:checked",to)||$("input",to)).focus();
 });
+(()=>{
+var n=$("[aria-invalid=true]")||$(".error[role=alert]");
+if(!n)return;
+for(var d=n.closest("details");d;d=d.parentNode.closest("details"))d.open=true;
+if(!n.matches("input, textarea, select"))n.tabIndex=-1;
+n.focus();
+})();
 on("change",(ev)=>{
 var f=ev.target.closest("form[data-autosubmit]");
 if(f)f.requestSubmit?f.requestSubmit():f.submit();

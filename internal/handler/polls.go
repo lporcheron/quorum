@@ -141,6 +141,7 @@ func (h *Handler) rerenderCreate(w http.ResponseWriter, r *http.Request, err err
 	}
 	props := h.homeProps(r)
 	props.Error = props.Loc.T(msgID)
+	props.ErrorField = errField(err)
 	props.Submitted = d
 	h.render(w, r, status, templates.Home(props))
 }

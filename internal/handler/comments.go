@@ -44,6 +44,7 @@ func (h *Handler) CreateComment(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		h.rerenderPoll(w, r, p, participant, token, err, func(props *templates.PollPageProps, msg string) {
 			props.CommentError = msg
+			props.CommentErrorField = errField(err)
 			props.CommentName = r.PostForm.Get("author_name")
 			props.CommentBody = r.PostForm.Get("body")
 		})

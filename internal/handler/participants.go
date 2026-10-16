@@ -58,6 +58,7 @@ func (h *Handler) rerenderPoll(w http.ResponseWriter, r *http.Request, p poll.Po
 func (h *Handler) rerenderVote(w http.ResponseWriter, r *http.Request, p poll.Poll, me *poll.Participant, token string, err error) {
 	h.rerenderPoll(w, r, p, me, token, err, func(props *templates.PollPageProps, msg string) {
 		props.VoteError = msg
+		props.VoteErrorField = errField(err)
 		props.Draft = &templates.VoteDraft{
 			Name: r.PostForm.Get("name"), Email: r.PostForm.Get("email"), Votes: parseVotes(r.PostForm),
 		}
