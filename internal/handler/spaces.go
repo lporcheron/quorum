@@ -94,6 +94,24 @@ func (h *Handler) currentSpace(r *http.Request, user *auth.User) (space.Space, s
 	return sp, role, nil
 }
 
+// memberSpace resolves a space the user picked by slug, through the
+// membership helper: any member may put a poll there. An empty slug
+// means the current space.
+func (h *Handler) memberSpace(r *http.Request, user *auth.User, slug string) (space.Space, error) {
+	if slug == "" {
+		sp, _, err := h.currentSpace(r, user)
+		return sp, err
+	}
+	sp, err := h.spaces.BySlug(r.Context(), slug)
+	if err != nil {
+		return space.Space{}, err
+	}
+	if _, err := h.spaces.Require(r.Context(), sp.ID, user.ID, space.RoleMember); err != nil {
+		return space.Space{}, err
+	}
+	return sp, nil
+}
+
 // Dashboard shows the polls of every space the user belongs to,
 // grouped by space with the current one first, plus the user's votes.
 // Listing all spaces at once keeps a poll from going missing behind

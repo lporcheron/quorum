@@ -885,8 +885,14 @@ other = "Mois précédent"
 [create.next_month]
 other = "Mois suivant"
 
-[create.lands_in]
-other = "Il sera rangé dans {{.Space}}."
+[create.space_label]
+other = "Espace"
+
+[create.space_hint]
+other = "Le sondage est rangé dans cet espace : ses admins peuvent aussi le gérer."
+
+[create.space_personal]
+other = "{{.Space}} (personnel)"
 
 [error.back_login]
 other = "Retour à la connexion"

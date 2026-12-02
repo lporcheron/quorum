@@ -885,8 +885,14 @@ other = "Previous month"
 [create.next_month]
 other = "Next month"
 
-[create.lands_in]
-other = "It goes into {{.Space}}."
+[create.space_label]
+other = "Space"
+
+[create.space_hint]
+other = "The poll lives in this space: its admins can manage it too."
+
+[create.space_personal]
+other = "{{.Space}} (personal)"
 
 [error.back_login]
 other = "Back to sign-in"

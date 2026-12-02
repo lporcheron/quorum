@@ -27,6 +27,23 @@ templ Home(p HomeProps) {
 							<input class="field w-full" type="text" name="title" required maxlength="200" placeholder={ p.Loc.T("create.title_placeholder") } value={ d.Title } { fieldAttrs(p.ErrorField == "title", "create-error")... }/>
 						</label>
 
+						if len(p.Spaces) > 1 {
+							<label class="block">
+								<span class="lbl">{ p.Loc.T("create.space_label") }</span>
+								<select class="field" name="space" aria-describedby="space-hint">
+									for _, m := range p.Spaces {
+										<option value={ m.Space.Slug } selected?={ m.Space.Slug == p.pickedSpace() }>{ p.spaceLabel(m) }</option>
+									}
+								</select>
+								<span class="mt-1 block text-xs text-ink/70" id="space-hint">{ p.Loc.T("create.space_hint") }</span>
+							</label>
+						} else if len(p.Spaces) == 1 {
+							<p class="text-sm">
+								<span class="lbl">{ p.Loc.T("create.space_label") }</span>
+								<span class="font-semibold">{ p.spaceLabel(p.Spaces[0]) }</span>
+								<input type="hidden" name="space" value={ p.Spaces[0].Space.Slug }/>
+							</p>
+						}
 						<fieldset>
 							<legend class="lbl">{ p.Loc.T("create.kind_label") }</legend>
 							<div class="mt-1 flex gap-2" data-kind-toggle>
@@ -129,11 +146,8 @@ templ Home(p HomeProps) {
 								}
 							</div>
 						</details>
-						<div class="flex flex-wrap items-center gap-3">
+						<div>
 							<button class="btn btn-primary" type="submit">{ p.Loc.T("create.submit") }</button>
-							if p.SpaceName != "" {
-								<span class="text-sm text-ink/70">{ p.Loc.TD("create.lands_in", map[string]any{"Space": p.SpaceName}) }</span>
-							}
 						</div>
 					</form>
 				</section>

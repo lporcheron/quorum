@@ -11,6 +11,7 @@ import (
 	"github.com/lporcheron/quorum/internal/auth"
 	"github.com/lporcheron/quorum/internal/i18n"
 	"github.com/lporcheron/quorum/internal/poll"
+	"github.com/lporcheron/quorum/internal/space"
 )
 
 // HomeProps feeds the landing/creation page.
@@ -29,8 +30,10 @@ type HomeProps struct {
 	// DefaultTimezone is the creator's space preference: it seeds the
 	// form instead of the browser's zone. Empty = no preference.
 	DefaultTimezone string
-	// SpaceName is where a signed-in creator's poll will land.
-	SpaceName string
+	// Spaces are where a signed-in creator may put the poll; SpaceSlug
+	// is the one picked (the current space by default).
+	Spaces    []space.Membership
+	SpaceSlug string
 	Error     string // localized message after a failed submission
 	// ErrorField names the form field the refusal is about, if any.
 	ErrorField string
@@ -42,6 +45,7 @@ type HomeProps struct {
 // CreateDraft is a refused creation form, as posted.
 type CreateDraft struct {
 	Title, Description, Location, VideoURL string
+	Space                                  string
 	Kind, Timezone                         string
 	HideParticipants, RequireVoterEmail    bool
 	AllowComments, NotifyOrganizer         bool
@@ -66,6 +70,24 @@ func (p HomeProps) draft() CreateDraft {
 		tz = "UTC"
 	}
 	return CreateDraft{Kind: "timed", Timezone: tz, AllowComments: true, NotifyOrganizer: true}
+}
+
+// pickedSpace is the space the form preselects: the echoed choice,
+// else the current space.
+func (p HomeProps) pickedSpace() string {
+	if p.Submitted != nil && p.Submitted.Space != "" {
+		return p.Submitted.Space
+	}
+	return p.SpaceSlug
+}
+
+// spaceLabel names a space in the picker; the personal space says so,
+// since it carries the account's own name.
+func (p HomeProps) spaceLabel(m space.Membership) string {
+	if p.User != nil && m.Space.ID == p.User.PersonalSpaceID {
+		return p.Loc.TD("create.space_personal", map[string]any{"Space": m.Space.Name})
+	}
+	return m.Space.Name
 }
 
 // draftOptionsJSON seeds the calendar with the echoed options.

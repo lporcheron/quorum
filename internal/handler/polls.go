@@ -32,8 +32,11 @@ func (h *Handler) homeProps(r *http.Request) templates.HomeProps {
 	}
 	if user != nil {
 		if sp, _, err := h.currentSpace(r, user); err == nil {
-			props.SpaceName = sp.Name
+			props.SpaceSlug = sp.Slug
 			props.DefaultTimezone = sp.DefaultTimezone
+		}
+		if ms, err := h.spaces.ForUser(r.Context(), user.ID); err == nil {
+			props.Spaces = ms
 		}
 	}
 	return props
@@ -82,10 +85,10 @@ func (h *Handler) CreatePoll(w http.ResponseWriter, r *http.Request) {
 		Slots:             slots,
 		Dates:             dates,
 	}
-	// A signed-in creator's poll lands in their current space directly,
-	// inheriting the space's retention.
+	// A signed-in creator's poll lands directly in the space they picked
+	// (their current one by default), inheriting its retention.
 	if user != nil {
-		sp, _, err := h.currentSpace(r, user)
+		sp, err := h.memberSpace(r, user, r.PostForm.Get("space"))
 		if err != nil {
 			h.spaceError(w, r, err)
 			return
@@ -120,7 +123,7 @@ func (h *Handler) rerenderCreate(w http.ResponseWriter, r *http.Request, err err
 	d := &templates.CreateDraft{
 		Title: f.Get("title"), Description: f.Get("description"),
 		Location: f.Get("location"), VideoURL: f.Get("video_url"),
-		Kind: f.Get("kind"), Timezone: f.Get("timezone"),
+		Kind: f.Get("kind"), Timezone: f.Get("timezone"), Space: f.Get("space"),
 		HideParticipants:  f.Get("hide_participants") == "1",
 		RequireVoterEmail: f.Get("require_voter_email") == "1",
 		AllowComments:     f.Get("allow_comments") == "1",
