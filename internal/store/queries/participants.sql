@@ -25,3 +25,13 @@ UPDATE participants SET name = @name, email = @email, locale = @locale, updated_
 
 -- name: DeleteParticipant :exec
 DELETE FROM participants WHERE id = @id AND poll_id = @poll_id;
+
+-- name: GetUnlinkedParticipantByEmail :one
+-- A row voted with the account's address before the account knew it
+-- (guest ballot, imported poll), oldest first.
+SELECT * FROM participants
+WHERE poll_id = @poll_id AND user_id IS NULL AND email = @email
+ORDER BY id LIMIT 1;
+
+-- name: LinkParticipantUser :execrows
+UPDATE participants SET user_id = @user_id WHERE id = @id AND user_id IS NULL;

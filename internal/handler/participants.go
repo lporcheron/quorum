@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/lporcheron/quorum/internal/auth"
 	"github.com/lporcheron/quorum/internal/poll"
 	"github.com/lporcheron/quorum/web/templates"
 )
@@ -29,12 +30,17 @@ func parseVotes(form map[string][]string) map[int64]poll.VoteValue {
 	return votes
 }
 
-// voter reads the ballot's identity fields.
-func (h *Handler) voter(r *http.Request, userID int64) poll.Voter {
-	return poll.Voter{
+// voter reads the ballot's identity fields; user is the signed-in
+// account casting it, nil for a guest.
+func (h *Handler) voter(r *http.Request, user *auth.User) poll.Voter {
+	v := poll.Voter{
 		Name: r.PostForm.Get("name"), Email: r.PostForm.Get("email"),
-		Locale: h.locale(r).Lang, UserID: userID,
+		Locale: h.locale(r).Lang,
 	}
+	if user != nil {
+		v.UserID, v.AccountEmail = user.ID, user.Email
+	}
+	return v
 }
 
 // rerenderPoll shows the poll page again after a refused submission:
@@ -82,17 +88,14 @@ func (h *Handler) CreateParticipant(w http.ResponseWriter, r *http.Request) {
 	if !h.parseForm(w, r) {
 		return
 	}
-	var userID int64
-	if u := h.currentUser(r); u != nil {
-		// The vote now acts on the account's row: a forged form must
-		// not be able to change it.
-		if !h.csrfOK(r) {
-			h.renderError(w, r, http.StatusForbidden, "error.csrf")
-			return
-		}
-		userID = u.ID
+	u := h.currentUser(r)
+	// The vote now acts on the account's row: a forged form must not be
+	// able to change it.
+	if u != nil && !h.csrfOK(r) {
+		h.renderError(w, r, http.StatusForbidden, "error.csrf")
+		return
 	}
-	pa, editToken, err := h.polls.Join(r.Context(), p, h.voter(r, userID), parseVotes(r.PostForm))
+	pa, editToken, err := h.polls.Join(r.Context(), p, h.voter(r, u), parseVotes(r.PostForm))
 	if err != nil {
 		h.rerenderVote(w, r, p, nil, "", err)
 		return
@@ -178,7 +181,7 @@ func (h *Handler) UpdateVotes(w http.ResponseWriter, r *http.Request) {
 	if !h.parseForm(w, r) {
 		return
 	}
-	err := h.polls.UpdateVotes(r.Context(), p, pa, h.voter(r, 0), parseVotes(r.PostForm))
+	err := h.polls.UpdateVotes(r.Context(), p, pa, h.voter(r, nil), parseVotes(r.PostForm))
 	if err != nil {
 		h.rerenderVote(w, r, p, &pa, token, err)
 		return

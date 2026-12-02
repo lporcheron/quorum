@@ -154,6 +154,9 @@ type Participant struct {
 type Voter struct {
 	Name, Email, Locale string
 	UserID              int64
+	// AccountEmail is the signed-in account's verified address: a row
+	// voted with it before the account existed is the account's row.
+	AccountEmail string
 }
 
 // Comment is a message on the poll page.

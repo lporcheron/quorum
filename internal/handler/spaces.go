@@ -114,7 +114,7 @@ func (h *Handler) Dashboard(w http.ResponseWriter, r *http.Request) {
 		h.spaceError(w, r, err)
 		return
 	}
-	voted, err := h.polls.ListVotedBy(r.Context(), user.ID)
+	voted, err := h.polls.ListVotedBy(r.Context(), user.ID, user.Email)
 	if err != nil {
 		h.domainError(w, r, err)
 		return

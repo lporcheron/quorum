@@ -440,11 +440,60 @@ func TestSignedInVoterKeepsOneRow(t *testing.T) {
 	if v.Participants[0].Locale != "fr" {
 		t.Errorf("locale = %q, want fr", v.Participants[0].Locale)
 	}
-	if got, err := s.ParticipantForUser(ctx, p, uid); err != nil || got.ID != first.ID {
+	if got, err := s.ParticipantForUser(ctx, p, uid, ""); err != nil || got.ID != first.ID {
 		t.Errorf("ParticipantForUser = %d, %v", got.ID, err)
 	}
-	if _, err := s.ParticipantForUser(ctx, p, uid+1); !errors.Is(err, ErrNotFound) {
+	if _, err := s.ParticipantForUser(ctx, p, uid+1, ""); !errors.Is(err, ErrNotFound) {
 		t.Errorf("stranger: %v, want ErrNotFound", err)
+	}
+}
+
+// TestAccountFindsRowVotedWithItsEmail: a ballot cast as a guest with
+// the account's address (or imported from Rallly) becomes the account's
+// row once the account opens the poll; another address, or a row
+// already linked to someone else, is never taken over.
+func TestAccountFindsRowVotedWithItsEmail(t *testing.T) {
+	ctx, s := newTestService(t)
+	p, _, err := s.Create(ctx, NewPoll{Title: "Merge", Kind: KindAllDay, Dates: []Date{{2026, time.September, 1}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := s.View(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opt := v.Options[0].ID
+	uid := createTestUser(t, s, "me@example.com")
+	other := createTestUser(t, s, "other@example.com")
+
+	guest, _, err := s.Join(ctx, p, Voter{Name: "Me", Email: "Me@Example.com"}, map[int64]VoteValue{opt: VoteYes})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if polls, err := s.ListVotedBy(ctx, uid, "me@example.com"); err != nil || len(polls) != 1 {
+		t.Errorf("ListVotedBy before linking = %d polls, %v; want the unlinked row counted", len(polls), err)
+	}
+	if _, err := s.ParticipantForUser(ctx, p, other, "other@example.com"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("another address: %v, want ErrNotFound", err)
+	}
+	got, err := s.ParticipantForUser(ctx, p, uid, "ME@example.com ")
+	if err != nil || got.ID != guest.ID {
+		t.Fatalf("ParticipantForUser = %d, %v; want the guest row %d", got.ID, err, guest.ID)
+	}
+	// Linked now: found by account alone, and a ballot updates it.
+	if got, err := s.ParticipantForUser(ctx, p, uid, ""); err != nil || got.ID != guest.ID {
+		t.Errorf("after linking = %d, %v", got.ID, err)
+	}
+	again, token, err := s.Join(ctx, p, Voter{Name: "Me", UserID: uid, AccountEmail: "me@example.com"}, map[int64]VoteValue{opt: VoteNo})
+	if err != nil || token != "" || again.ID != guest.ID {
+		t.Errorf("account ballot: row %d token %q err %v; want the linked row updated", again.ID, token, err)
+	}
+	// Someone else's linked row with the same address stays theirs.
+	if _, err := s.ParticipantForUser(ctx, p, other, "me@example.com"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("linked row taken over: %v", err)
+	}
+	if v, _ = s.View(ctx, p); len(v.Participants) != 1 || v.Votes[guest.ID][opt] != VoteNo {
+		t.Errorf("after merge: %d participants, vote %q", len(v.Participants), v.Votes[guest.ID][opt])
 	}
 }
 

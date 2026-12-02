@@ -159,6 +159,54 @@ func (q *Queries) GetParticipantByUser(ctx context.Context, arg GetParticipantBy
 	return i, err
 }
 
+const getUnlinkedParticipantByEmail = `-- name: GetUnlinkedParticipantByEmail :one
+SELECT id, public_id, poll_id, name, email, user_id, edit_token_hash, created_at, updated_at, locale FROM participants
+WHERE poll_id = ?1 AND user_id IS NULL AND email = ?2
+ORDER BY id LIMIT 1
+`
+
+type GetUnlinkedParticipantByEmailParams struct {
+	PollID int64
+	Email  sql.NullString
+}
+
+// A row voted with the account's address before the account knew it
+// (guest ballot, imported poll), oldest first.
+func (q *Queries) GetUnlinkedParticipantByEmail(ctx context.Context, arg GetUnlinkedParticipantByEmailParams) (Participant, error) {
+	row := q.db.QueryRowContext(ctx, getUnlinkedParticipantByEmail, arg.PollID, arg.Email)
+	var i Participant
+	err := row.Scan(
+		&i.ID,
+		&i.PublicID,
+		&i.PollID,
+		&i.Name,
+		&i.Email,
+		&i.UserID,
+		&i.EditTokenHash,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.Locale,
+	)
+	return i, err
+}
+
+const linkParticipantUser = `-- name: LinkParticipantUser :execrows
+UPDATE participants SET user_id = ?1 WHERE id = ?2 AND user_id IS NULL
+`
+
+type LinkParticipantUserParams struct {
+	UserID sql.NullInt64
+	ID     int64
+}
+
+func (q *Queries) LinkParticipantUser(ctx context.Context, arg LinkParticipantUserParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, linkParticipantUser, arg.UserID, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const listPollParticipants = `-- name: ListPollParticipants :many
 SELECT id, public_id, poll_id, name, email, user_id, edit_token_hash, created_at, updated_at, locale FROM participants WHERE poll_id = ?1 ORDER BY created_at, id
 `

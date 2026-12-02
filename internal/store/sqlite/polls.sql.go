@@ -270,13 +270,23 @@ func (q *Queries) ListPollsByCreator(ctx context.Context, userID sql.NullInt64) 
 
 const listPollsVotedByUser = `-- name: ListPollsVotedByUser :many
 SELECT polls.id, polls.public_id, polls.space_id, polls.created_by_user_id, polls.admin_token_hash, polls.title, polls.description, polls.location, polls.video_url, polls.kind, polls.timezone, polls.status, polls.hide_participants, polls.require_voter_email, polls.allow_comments, polls.finalized_option_id, polls.deletes_at, polls.created_at, polls.updated_at, polls.retention_days, polls.reminder_sent_at, polls.notify_organizer, polls.event_sequence FROM polls
-JOIN participants ON participants.poll_id = polls.id
-WHERE participants.user_id = ?1
+WHERE polls.id IN (
+  SELECT participants.poll_id FROM participants
+  WHERE participants.user_id = ?1
+     OR (participants.user_id IS NULL AND participants.email = ?2)
+)
 ORDER BY polls.created_at DESC
 `
 
-func (q *Queries) ListPollsVotedByUser(ctx context.Context, userID sql.NullInt64) ([]Poll, error) {
-	rows, err := q.db.QueryContext(ctx, listPollsVotedByUser, userID)
+type ListPollsVotedByUserParams struct {
+	UserID sql.NullInt64
+	Email  sql.NullString
+}
+
+// Rows voted with the account's address but not linked yet count too:
+// opening the poll links them (poll.Service.ParticipantForAccount).
+func (q *Queries) ListPollsVotedByUser(ctx context.Context, arg ListPollsVotedByUserParams) ([]Poll, error) {
+	rows, err := q.db.QueryContext(ctx, listPollsVotedByUser, arg.UserID, arg.Email)
 	if err != nil {
 		return nil, err
 	}

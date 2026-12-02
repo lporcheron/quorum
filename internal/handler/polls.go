@@ -203,7 +203,7 @@ func (h *Handler) pollProps(r *http.Request, p poll.Poll, me *poll.Participant, 
 	// A signed-in visitor without an edit link is recognized by their
 	// account: their row is shown as theirs, ready to edit.
 	if me == nil && user != nil {
-		if pa, err := h.polls.ParticipantForUser(r.Context(), p, user.ID); err == nil {
+		if pa, err := h.polls.ParticipantForUser(r.Context(), p, user.ID, user.Email); err == nil {
 			me = &pa
 		} else if !errors.Is(err, poll.ErrNotFound) {
 			return templates.PollPageProps{}, err

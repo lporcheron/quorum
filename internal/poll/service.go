@@ -344,17 +344,52 @@ func checkVoter(p Poll, name, email string) (string, string, error) {
 }
 
 // ParticipantForUser returns the row a signed-in account voted with on
-// this poll, or ErrNotFound.
-func (s *Service) ParticipantForUser(ctx context.Context, p Poll, userID int64) (Participant, error) {
+// this poll, or ErrNotFound. A row the account's verified address
+// voted before it was signed in (a guest ballot, an imported poll) is
+// the account's too: it is linked on first sight, so the visitor finds
+// their answers ready to edit instead of a blank ballot. Proof of the
+// address is what the account already holds — the same rule that
+// merges sign-in identities.
+func (s *Service) ParticipantForUser(ctx context.Context, p Poll, userID int64, accountEmail string) (Participant, error) {
 	row, err := s.store.GetParticipantByUser(ctx, sqlite.GetParticipantByUserParams{
 		PollID: p.ID, UserID: nullInt64(userID),
+	})
+	if errors.Is(err, sql.ErrNoRows) {
+		return s.linkByEmail(ctx, p, userID, accountEmail)
+	}
+	if err != nil {
+		return Participant{}, fmt.Errorf("get participant by user: %w", err)
+	}
+	return participantFromRow(row)
+}
+
+// linkByEmail attaches the oldest unlinked row voted with email to the
+// account, or reports ErrNotFound.
+func (s *Service) linkByEmail(ctx context.Context, p Poll, userID int64, email string) (Participant, error) {
+	email = strings.ToLower(strings.TrimSpace(email))
+	if email == "" || userID == 0 {
+		return Participant{}, ErrNotFound
+	}
+	row, err := s.store.GetUnlinkedParticipantByEmail(ctx, sqlite.GetUnlinkedParticipantByEmailParams{
+		PollID: p.ID, Email: nullString(email),
 	})
 	if errors.Is(err, sql.ErrNoRows) {
 		return Participant{}, ErrNotFound
 	}
 	if err != nil {
-		return Participant{}, fmt.Errorf("get participant by user: %w", err)
+		return Participant{}, fmt.Errorf("get participant by email: %w", err)
 	}
+	n, err := s.store.LinkParticipantUser(ctx, sqlite.LinkParticipantUserParams{
+		UserID: nullInt64(userID), ID: row.ID,
+	})
+	if err != nil {
+		return Participant{}, fmt.Errorf("link participant: %w", err)
+	}
+	if n == 0 {
+		// Linked by a concurrent request in between: read it again.
+		return s.ParticipantForUser(ctx, p, userID, "")
+	}
+	row.UserID = nullInt64(userID)
 	return participantFromRow(row)
 }
 
@@ -364,7 +399,7 @@ func (s *Service) ParticipantForUser(ctx context.Context, p Poll, userID int64) 
 // returns an empty token (the account, not a link, is the way back).
 func (s *Service) Join(ctx context.Context, p Poll, v Voter, votes map[int64]VoteValue) (Participant, string, error) {
 	if v.UserID != 0 {
-		existing, err := s.ParticipantForUser(ctx, p, v.UserID)
+		existing, err := s.ParticipantForUser(ctx, p, v.UserID, v.AccountEmail)
 		if err == nil {
 			if err := s.UpdateVotes(ctx, p, existing, v, votes); err != nil {
 				return Participant{}, "", err
@@ -848,9 +883,12 @@ func (s *Service) ListBySpace(ctx context.Context, spaceID int64) ([]SpacePoll, 
 	return out, nil
 }
 
-// ListVotedBy returns the polls where the user voted, newest first.
-func (s *Service) ListVotedBy(ctx context.Context, userID int64) ([]Poll, error) {
-	rows, err := s.store.ListPollsVotedByUser(ctx, nullInt64(userID))
+// ListVotedBy returns the polls where the user voted, newest first,
+// including rows voted with the account's address and not linked yet.
+func (s *Service) ListVotedBy(ctx context.Context, userID int64, accountEmail string) ([]Poll, error) {
+	rows, err := s.store.ListPollsVotedByUser(ctx, sqlite.ListPollsVotedByUserParams{
+		UserID: nullInt64(userID), Email: nullString(strings.ToLower(accountEmail)),
+	})
 	if err != nil {
 		return nil, fmt.Errorf("list voted polls: %w", err)
 	}

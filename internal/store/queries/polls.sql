@@ -62,7 +62,12 @@ WHERE id = @id AND created_by_user_id IS NULL;
 SELECT * FROM polls WHERE created_by_user_id = @user_id ORDER BY created_at DESC;
 
 -- name: ListPollsVotedByUser :many
+-- Rows voted with the account's address but not linked yet count too:
+-- opening the poll links them (poll.Service.ParticipantForAccount).
 SELECT polls.* FROM polls
-JOIN participants ON participants.poll_id = polls.id
-WHERE participants.user_id = @user_id
+WHERE polls.id IN (
+  SELECT participants.poll_id FROM participants
+  WHERE participants.user_id = @user_id
+     OR (participants.user_id IS NULL AND participants.email = @email)
+)
 ORDER BY polls.created_at DESC;
