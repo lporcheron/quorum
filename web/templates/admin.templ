@@ -31,6 +31,9 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 		if a.Saved {
 			<p role="status" class="notice mt-6">{ a.Loc.T("admin.saved") }</p>
 		}
+		if a.Moved {
+			<p role="status" class="notice mt-6">{ a.Loc.TD("admin.moved", map[string]any{"Space": a.SpaceName}) }</p>
+		}
 		<h1 class="mt-8 font-display text-3xl font-semibold tracking-tight">{ a.Poll.Title }</h1>
 		if a.Poll.Status == poll.StatusLive || a.Poll.Status == poll.StatusPaused {
 			<form method="post" action={ templ.URL(a.adminPath("/status")) } class="mt-2 flex flex-wrap items-center gap-3 text-sm">
@@ -178,8 +181,26 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 					</p>
 				}
 			</section>
-		} else if a.User != nil && a.Poll.CreatedByUserID == a.User.ID {
-			<p role="status" class="notice mt-6">{ a.Loc.T("claim.owned") }</p>
+		} else if a.User != nil && a.Poll.SpaceID != 0 {
+			<section class="panel mt-6">
+				<h2 class="panel-title">{ a.Loc.T("admin.space_heading") }</h2>
+				<p class="mt-1 text-sm">{ a.Loc.T("admin.space_current") } <span class="font-semibold">{ a.SpaceName }</span></p>
+				if targets := a.moveTargets(); len(targets) > 0 {
+					<form method="post" action={ templ.URL(a.adminPath("/move")) } class="mt-3 flex flex-wrap items-end gap-2">
+						@csrfField()
+						<label class="block">
+							<span class="lbl">{ a.Loc.T("admin.move_label") }</span>
+							<select class="field" name="space">
+								for _, m := range targets {
+									<option value={ m.Space.Slug }>{ m.Space.Name }</option>
+								}
+							</select>
+						</label>
+						<button class="btn btn-sm" type="submit" data-confirm={ a.Loc.T("admin.move_confirm") }>{ a.Loc.T("admin.move_submit") }</button>
+					</form>
+					<p class="mt-2 text-xs text-ink/70">{ a.Loc.T("admin.move_help") }</p>
+				}
+			</section>
 		}
 		if len(a.View.Participants) > 0 {
 			<section class="panel mt-6">

@@ -332,6 +332,25 @@ func (q *Queries) ListPollsVotedByUser(ctx context.Context, arg ListPollsVotedBy
 	return items, nil
 }
 
+const movePoll = `-- name: MovePoll :execrows
+UPDATE polls SET space_id = ?1, updated_at = ?2
+WHERE id = ?3 AND created_by_user_id IS NOT NULL
+`
+
+type MovePollParams struct {
+	SpaceID   sql.NullInt64
+	UpdatedAt string
+	ID        int64
+}
+
+func (q *Queries) MovePoll(ctx context.Context, arg MovePollParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, movePoll, arg.SpaceID, arg.UpdatedAt, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const reopenPoll = `-- name: ReopenPoll :execrows
 UPDATE polls SET status = 'live', finalized_option_id = NULL,
     event_sequence = event_sequence + 1, updated_at = ?1

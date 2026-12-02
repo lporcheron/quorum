@@ -71,3 +71,7 @@ WHERE polls.id IN (
      OR (participants.user_id IS NULL AND participants.email = @email)
 )
 ORDER BY polls.created_at DESC;
+
+-- name: MovePoll :execrows
+UPDATE polls SET space_id = @space_id, updated_at = @updated_at
+WHERE id = @id AND created_by_user_id IS NOT NULL;

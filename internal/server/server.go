@@ -89,6 +89,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/regenerate", s.h.RegenerateAdminToken)
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/delete", s.h.DeletePoll)
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/claim", s.h.ClaimPoll)
+	// Moving acts for the signed-in account as well: CSRF-checked even
+	// behind the capability token.
+	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/move", s.h.CSRF(s.h.MovePoll))
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/finalize", s.h.FinalizePoll)
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/cancel", s.h.CancelEvent)
 	mux.HandleFunc("POST /polls/{pollID}/admin/{adminToken}/reopen", s.h.ReopenPoll)
@@ -105,6 +108,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /polls/{pollID}/manage/comments/{commentID}/delete", s.h.CSRF(s.h.AdminDeleteComment))
 	mux.HandleFunc("POST /polls/{pollID}/manage/regenerate", s.h.CSRF(s.h.RegenerateAdminToken))
 	mux.HandleFunc("POST /polls/{pollID}/manage/delete", s.h.CSRF(s.h.DeletePoll))
+	mux.HandleFunc("POST /polls/{pollID}/manage/move", s.h.CSRF(s.h.MovePoll))
 	mux.HandleFunc("POST /polls/{pollID}/manage/finalize", s.h.CSRF(s.h.FinalizePoll))
 	mux.HandleFunc("POST /polls/{pollID}/manage/cancel", s.h.CSRF(s.h.CancelEvent))
 	mux.HandleFunc("POST /polls/{pollID}/manage/reopen", s.h.CSRF(s.h.ReopenPoll))

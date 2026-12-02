@@ -269,6 +269,23 @@ type AdminProps struct {
 	FinalizedLabel string
 	// MailEnabled shapes what the page promises about emails.
 	MailEnabled bool
+	// SpaceName is where the claimed poll lives; Spaces are where the
+	// signed-in organizer may move it.
+	SpaceName string
+	Spaces    []space.Membership
+	Moved     bool
+}
+
+// moveTargets are the spaces the poll can move to: every space of the
+// organizer but the one it is in.
+func (a AdminProps) moveTargets() []space.Membership {
+	var out []space.Membership
+	for _, m := range a.Spaces {
+		if m.Space.ID != a.Poll.SpaceID {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // finalizeConfirm only promises invitations when mail goes out.

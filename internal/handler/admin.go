@@ -73,7 +73,7 @@ func (h *Handler) ShowPollAdmin(w http.ResponseWriter, r *http.Request) {
 	if strings.Contains(base, "/admin/") {
 		adminURL = h.baseURL + base
 	}
-	h.render(w, r, http.StatusOK, templates.AdminPage(templates.AdminProps{
+	props := templates.AdminProps{
 		Loc:            grid.Loc,
 		User:           h.currentUser(r),
 		Poll:           p,
@@ -85,7 +85,19 @@ func (h *Handler) ShowPollAdmin(w http.ResponseWriter, r *http.Request) {
 		Saved:          r.URL.Query().Get("saved") == "1",
 		FinalizedLabel: h.finalizedOptionLabel(r, p, grid.Loc.Lang, grid.TZ),
 		MailEnabled:    h.mailer.Enabled(),
-	}, grid))
+		Moved:          r.URL.Query().Get("moved") == "1",
+	}
+	if p.SpaceID != 0 {
+		if sp, err := h.spaces.ByID(r.Context(), p.SpaceID); err == nil {
+			props.SpaceName = sp.Name
+		}
+		if user := props.User; user != nil {
+			if ms, err := h.spaces.ForUser(r.Context(), user.ID); err == nil {
+				props.Spaces = ms
+			}
+		}
+	}
+	h.render(w, r, http.StatusOK, templates.AdminPage(props, grid))
 }
 
 // UpdatePoll saves the details form.
@@ -247,6 +259,47 @@ func (h *Handler) DeletePoll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	redirect(w, r, "/")
+}
+
+// MovePoll puts a claimed poll in another space of the signed-in
+// organizer. The target goes through the membership helper: one can
+// only move a poll into a space one belongs to.
+func (h *Handler) MovePoll(w http.ResponseWriter, r *http.Request) {
+	p, base, ok := h.adminContext(w, r)
+	if !ok {
+		return
+	}
+	user := h.currentUser(r)
+	if user == nil {
+		redirect(w, r, "/login?next="+base)
+		return
+	}
+	if !h.parseForm(w, r) {
+		return
+	}
+	slug := r.PostForm.Get("space")
+	if slug == "" {
+		h.renderError(w, r, http.StatusBadRequest, "error.bad_request")
+		return
+	}
+	sp, err := h.memberSpace(r, user, slug)
+	if err != nil {
+		h.spaceError(w, r, err)
+		return
+	}
+	if sp.ID != p.SpaceID {
+		if err := h.polls.Move(r.Context(), p, sp.ID); err != nil {
+			h.domainError(w, r, err)
+			return
+		}
+	}
+	// Moving a poll out of reach (a space where one is a plain member,
+	// someone else's poll) ends the /manage access: land on the poll.
+	if moved, err := h.polls.ByPublicID(r.Context(), p.PublicID); err == nil && strings.HasSuffix(base, "/manage") && !h.canManage(r, moved, user.ID) {
+		redirect(w, r, "/polls/"+p.PublicID)
+		return
+	}
+	redirect(w, r, base+"?moved=1")
 }
 
 // ClaimPoll attaches a guest poll to the signed-in account. Reached

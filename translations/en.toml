@@ -455,8 +455,6 @@ other = "Attach to my account"
 [claim.login_hint]
 other = "Sign in to attach this poll to an account."
 
-[claim.owned]
-other = "This poll is attached to your account."
 
 # ---- Auth errors ----
 
@@ -952,3 +950,26 @@ other = "{{.Yes}} yes, {{.IfNeedBe}} if need be"
 
 [dialog.cancel]
 other = "Cancel"
+
+# ---- moving a poll between spaces ----
+
+[admin.space_heading]
+other = "Space"
+
+[admin.space_current]
+other = "This poll lives in"
+
+[admin.move_label]
+other = "Move it to"
+
+[admin.move_submit]
+other = "Move the poll"
+
+[admin.move_confirm]
+other = "Move this poll? The admins of its new space can manage it; those of the current one no longer can."
+
+[admin.move_help]
+other = "The poll keeps its links, votes and comments."
+
+[admin.moved]
+other = "The poll now lives in {{.Space}}."

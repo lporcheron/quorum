@@ -850,6 +850,28 @@ func (s *Service) Claim(ctx context.Context, p Poll, userID, spaceID int64) erro
 	return nil
 }
 
+// Move puts a claimed poll in another space. Who may do it — an
+// organizer of the poll who is a member of the target — is the
+// caller's check, through the space membership helper. An unclaimed
+// guest poll has no space to leave: claiming it is the way in.
+func (s *Service) Move(ctx context.Context, p Poll, spaceID int64) error {
+	if spaceID == 0 {
+		return ErrNotFound
+	}
+	n, err := s.store.MovePoll(ctx, sqlite.MovePollParams{
+		ID:        p.ID,
+		SpaceID:   nullInt64(spaceID),
+		UpdatedAt: store.FormatTime(s.now()),
+	})
+	if err != nil {
+		return fmt.Errorf("move poll: %w", err)
+	}
+	if n != 1 {
+		return ErrForbidden
+	}
+	return nil
+}
+
 // ListByCreator returns the polls owned by a user, newest first.
 func (s *Service) ListByCreator(ctx context.Context, userID int64) ([]Poll, error) {
 	rows, err := s.store.ListPollsByCreator(ctx, nullInt64(userID))

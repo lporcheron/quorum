@@ -455,8 +455,6 @@ other = "Rattacher à mon compte"
 [claim.login_hint]
 other = "Connectez-vous pour rattacher ce sondage à un compte."
 
-[claim.owned]
-other = "Ce sondage est rattaché à votre compte."
 
 # ---- Auth errors ----
 
@@ -952,3 +950,26 @@ other = "{{.Yes}} oui, {{.IfNeedBe}} si nécessaire"
 
 [dialog.cancel]
 other = "Annuler"
+
+# ---- moving a poll between spaces ----
+
+[admin.space_heading]
+other = "Espace"
+
+[admin.space_current]
+other = "Ce sondage est rangé dans"
+
+[admin.move_label]
+other = "Le déplacer vers"
+
+[admin.move_submit]
+other = "Déplacer le sondage"
+
+[admin.move_confirm]
+other = "Déplacer ce sondage ? Les admins de son nouvel espace pourront le gérer ; ceux de l'espace actuel, plus."
+
+[admin.move_help]
+other = "Le sondage garde ses liens, ses votes et ses commentaires."
+
+[admin.moved]
+other = "Le sondage est maintenant rangé dans {{.Space}}."
