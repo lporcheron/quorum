@@ -120,7 +120,7 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 							<form method="post" action={ templ.URL(a.adminPath("/finalize")) }>
 								@csrfField()
 								<input type="hidden" name="option_id" value={ itoa(o.ID) }/>
-								<button class={ "btn btn-sm", templ.KV("btn-primary", a.View.Tallies[i].Winner) } type="submit" data-confirm={ a.finalizeConfirm() }>{ a.Loc.T("admin.pick_date") }</button>
+								<button class={ "btn btn-sm", templ.KV("btn-primary", a.View.Tallies[i].Winner) } type="submit" data-confirm={ a.finalizeConfirm() } data-confirm-title={ OptionLabel(a.lang(), o, grid.TZ) }>{ a.Loc.T("admin.pick_date") }</button>
 							</form>
 						}
 						if !a.Poll.Decided() {

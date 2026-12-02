@@ -119,6 +119,18 @@ templ layoutWithMeta(loc *i18n.Locale, title string, user *auth.User, meta templ
 					</nav>
 				</div>
 			</footer>
+			// The confirmation dialog quorum.js opens for every
+			// data-confirm button; without JS the buttons submit directly.
+			<dialog class="qdialog" id="qconfirm" aria-labelledby="qconfirm-title" aria-describedby="qconfirm-msg">
+				<form method="dialog">
+					<h2 class="qdialog-title" id="qconfirm-title" data-confirm-title></h2>
+					<p class="mt-2 text-sm" id="qconfirm-msg" data-confirm-msg></p>
+					<div class="mt-6 flex flex-wrap justify-end gap-2">
+						<button class="btn" type="submit" value="" autofocus>{ loc.T("dialog.cancel") }</button>
+						<button class="btn btn-primary" type="submit" value="ok" data-confirm-ok></button>
+					</div>
+				</form>
+			</dialog>
 		</body>
 	</html>
 }

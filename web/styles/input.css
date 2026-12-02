@@ -196,6 +196,20 @@
 		z-index: 10;
 	}
 
+	/* Confirmation dialog: a panel above a dimmed page, no shadow. */
+	.qdialog {
+		margin: auto;
+		width: min(28rem, calc(100vw - 2rem));
+		border: 1px solid --alpha(var(--color-ink) / 30%);
+		background: var(--color-card);
+		color: var(--color-ink);
+		padding: 0;
+	}
+	.qdialog > form { padding: --spacing(5); }
+	.qdialog::backdrop { background: rgb(10 12 18 / 0.55); }
+	.qdialog-title { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); line-height: 1.3; }
+	.qdialog[open] { animation: qdialog-in 120ms ease-out; }
+	@keyframes qdialog-in { from { opacity: 0; transform: translateY(4px); } }
 	.panel { border: 1px solid --alpha(var(--color-ink) / 20%); background: var(--color-card); padding: --spacing(4); }
 	.panel-danger { border-color: --alpha(var(--color-danger) / 33%); }
 	.panel-title { font-family: var(--font-display); font-weight: 600; font-size: var(--text-lg); }

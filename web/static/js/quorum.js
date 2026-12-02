@@ -50,9 +50,21 @@ var input=btn&&document.getElementById(attr(btn,"data-share"));
 if(input)navigator.share({title:attr(btn,"data-share-title")||document.title,url:input.value}).catch(()=>{});
 });
 on("submit",(ev)=>{
-var b=ev.submitter;
-if(b&&b.hasAttribute("data-confirm")&&!confirm(attr(b,"data-confirm")))ev.preventDefault();
+var b=ev.submitter,d=$("#qconfirm"),msg=b&&attr(b,"data-confirm");
+if(!msg)return;
+if(b._ok){b._ok=0;return;}
+ev.preventDefault();
+if(!d||!d.showModal){if(confirm(msg)){b._ok=1;b.form.requestSubmit(b);}return;}
+var t=$("[data-confirm-title]",d),ok=$("[data-confirm-ok]",d);
+t.textContent=attr(b,"data-confirm-title")||msg;
+$("[data-confirm-msg]",d).textContent=t.textContent===msg?"":msg;
+ok.textContent=b.textContent.trim();
+ok.className="btn "+(b.classList.contains("btn-danger")||b.classList.contains("btn-link")?"btn-danger":"btn-primary");
+d.returnValue="";
+d.onclose=()=>{if(d.returnValue==="ok"){b._ok=1;b.form.requestSubmit(b);}};
+d.showModal();
 });
+on("click",(ev)=>{if(ev.target.id==="qconfirm")ev.target.close();});
 function isDirty(form){
 return Array.prototype.some.call(form.elements,(f)=>{
 if(f.type==="radio"||f.type==="checkbox")return f.checked!==f.defaultChecked;

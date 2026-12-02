@@ -941,3 +941,8 @@ other = "Remove this member from the space?"
 
 [grid.tally_sr]
 other = "{{.Yes}} yes, {{.IfNeedBe}} if need be"
+
+# ---- confirmation dialog ----
+
+[dialog.cancel]
+other = "Cancel"
