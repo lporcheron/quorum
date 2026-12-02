@@ -9,7 +9,7 @@ VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
 TOOLS := .tools
 
-TAILWIND_VERSION := v4.3.3
+TAILWIND_VERSION := v4.3.5
 UNAME_S := $(shell uname -s)
 UNAME_M := $(shell uname -m)
 ifeq ($(UNAME_S),Darwin)
