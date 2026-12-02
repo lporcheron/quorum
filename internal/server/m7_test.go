@@ -104,3 +104,72 @@ func TestMovePollBetweenSpaces(t *testing.T) {
 		t.Errorf("Team admin cannot manage the moved poll: %d", resp.StatusCode)
 	}
 }
+
+// TestOrganizerEditsParticipant: the organizer corrects a participant's
+// answers; the grid shows the new row, the participant is emailed when
+// the organizer asks, and a row of another poll is out of reach.
+func TestOrganizerEditsParticipant(t *testing.T) {
+	ts, mailer := newTestServer(t)
+	adminPath := createPoll(t, ts, nil)
+	_, body := get(t, ts, pollPath(adminPath), nil)
+	opts := optionIDs(t, body)
+	resp, _ := postForm(t, ts, pollPath(adminPath)+"/participants", url.Values{
+		"name": {"Bob"}, "email": {"bob@example.com"}, "vote_" + opts[0]: {"yes"}, "vote_" + opts[1]: {"yes"},
+	})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("vote: %d", resp.StatusCode)
+	}
+
+	_, body = get(t, ts, adminPath, nil)
+	m := regexp.MustCompile(`href="(` + regexp.QuoteMeta(adminPath) + `/participants/\d+)"`).FindStringSubmatch(body)
+	if m == nil {
+		t.Fatalf("no edit link on the admin page")
+	}
+	editPath := m[1]
+	resp, body = get(t, ts, editPath, nil)
+	if resp.StatusCode != http.StatusOK || !strings.Contains(body, `name="notify"`) || !strings.Contains(body, `value="yes" checked`) {
+		t.Fatalf("edit page: %d, notify offered %v", resp.StatusCode, strings.Contains(body, `name="notify"`))
+	}
+
+	// An empty ballot is refused in place, the typed name kept.
+	resp, body = postForm(t, ts, editPath, url.Values{"name": {"Robert"}})
+	if resp.StatusCode != http.StatusUnprocessableEntity || !strings.Contains(body, `value="Robert"`) {
+		t.Errorf("empty ballot: %d", resp.StatusCode)
+	}
+
+	sent := mailer.count()
+	resp, body = postForm(t, ts, editPath, url.Values{
+		"name": {"Robert"}, "vote_" + opts[0]: {"no"}, "vote_" + opts[1]: {"ifneedbe"}, "notify": {"1"},
+	})
+	if resp.StatusCode != http.StatusOK || resp.Request.URL.Path != adminPath || !strings.Contains(body, "got an email") {
+		t.Fatalf("save: %d at %s", resp.StatusCode, resp.Request.URL.Path)
+	}
+	if mailer.count() != sent+1 {
+		t.Fatalf("participant not emailed")
+	}
+	to, text := mailer.last(t)
+	if to != "bob@example.com" || !strings.Contains(text, "— No\n") || !strings.Contains(text, "— If need be") || !strings.Contains(text, "Times in Europe/Paris") {
+		t.Errorf("answers email to %s:\n%s", to, text)
+	}
+	_, body = get(t, ts, pollPath(adminPath), nil)
+	if !strings.Contains(body, "Robert") || strings.Contains(body, ">Bob<") {
+		t.Errorf("grid does not show the corrected row")
+	}
+
+	// Without notify, no email.
+	sent = mailer.count()
+	postForm(t, ts, editPath, url.Values{"name": {"Robert"}, "vote_" + opts[0]: {"yes"}})
+	if mailer.count() != sent {
+		t.Errorf("emailed without being asked")
+	}
+
+	// The row is not reachable through another poll's admin link.
+	other := createPoll(t, ts, nil)
+	id := editPath[strings.LastIndex(editPath, "/"):]
+	if resp, _ := get(t, ts, other+"/participants"+id, nil); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("foreign participant: %d, want 404", resp.StatusCode)
+	}
+	if resp, _ := postForm(t, ts, other+"/participants"+id, url.Values{"name": {"X"}, "vote_" + opts[0]: {"no"}}); resp.StatusCode != http.StatusNotFound {
+		t.Errorf("foreign participant edit: %d, want 404", resp.StatusCode)
+	}
+}

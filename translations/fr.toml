@@ -973,3 +973,47 @@ other = "Le sondage garde ses liens, ses votes et ses commentaires."
 
 [admin.moved]
 other = "Le sondage est maintenant rangé dans {{.Space}}."
+
+# ---- organizer correcting a participant ----
+
+[admin.edit_participant]
+other = "Modifier les réponses"
+
+[admin.edit_heading]
+other = "Réponses de {{.Name}}"
+
+[admin.edit_intro]
+other = "Corrigez cette ligne quand quelqu'un vous signale que ses disponibilités ont changé. Les options laissées vides s'affichent « sans réponse »."
+
+[admin.edit_name]
+other = "Nom"
+
+[admin.edit_notify]
+other = "Envoyer les nouvelles réponses à"
+
+[admin.edit_no_email]
+other = "Ce participant n'a pas laissé d'email : il ne sera pas prévenu du changement."
+
+[admin.edit_submit]
+other = "Enregistrer les réponses"
+
+[admin.edit_cancel]
+other = "Revenir sans enregistrer"
+
+[admin.edited]
+other = "Réponses enregistrées."
+
+[admin.edited_notified]
+other = "Réponses enregistrées. Le participant les a reçues par email."
+
+[admin.edited_mail_failed]
+other = "Réponses enregistrées, mais l'email au participant n'a pas pu partir. Vérifiez la configuration mail, ou prévenez-le vous-même."
+
+[email.answers_edited.subject]
+other = "Vos réponses à « {{.Title}} » ont changé"
+
+[email.answers_edited.body]
+other = "Bonjour {{.Name}},\n\nL'organisateur de « {{.Title}} » a modifié vos réponses. Elles sont désormais :\n\n{{.Answers}}\n\nSi cela ne correspond pas à vos disponibilités, ouvrez le sondage pour les changer, ou prévenez l'organisateur."
+
+[email.answers_edited.zone]
+other = "Horaires en {{.Zone}}."

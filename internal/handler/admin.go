@@ -86,6 +86,7 @@ func (h *Handler) ShowPollAdmin(w http.ResponseWriter, r *http.Request) {
 		FinalizedLabel: h.finalizedOptionLabel(r, p, grid.Loc.Lang, grid.TZ),
 		MailEnabled:    h.mailer.Enabled(),
 		Moved:          r.URL.Query().Get("moved") == "1",
+		Edited:         r.URL.Query().Get("edited"),
 	}
 	if p.SpaceID != 0 {
 		if sp, err := h.spaces.ByID(r.Context(), p.SpaceID); err == nil {
@@ -320,4 +321,128 @@ func (h *Handler) ClaimPoll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	redirect(w, r, base)
+}
+
+// ShowEditParticipant is the organizer's form to correct someone's
+// answers.
+func (h *Handler) ShowEditParticipant(w http.ResponseWriter, r *http.Request) {
+	p, base, ok := h.adminContext(w, r)
+	if !ok {
+		return
+	}
+	id, ok := h.pathID(w, r, "participantID")
+	if !ok {
+		return
+	}
+	pa, err := h.polls.Participant(r.Context(), p, id)
+	if err != nil {
+		h.domainError(w, r, err)
+		return
+	}
+	h.renderEditParticipant(w, r, http.StatusOK, p, base, pa, func(*templates.PollPageProps) {})
+}
+
+// renderEditParticipant renders the correction form; set adds what a
+// refused submission echoes back.
+func (h *Handler) renderEditParticipant(w http.ResponseWriter, r *http.Request, status int, p poll.Poll, base string, pa poll.Participant, set func(*templates.PollPageProps)) {
+	grid, err := h.pollProps(r, p, &pa, "")
+	if err != nil {
+		h.domainError(w, r, err)
+		return
+	}
+	grid.IsAdmin = true
+	set(&grid)
+	h.render(w, r, status, templates.EditParticipantPage(templates.AdminProps{
+		Loc:         grid.Loc,
+		User:        grid.User,
+		Poll:        p,
+		View:        grid.View,
+		BasePath:    base,
+		MailEnabled: h.mailer.Enabled(),
+	}, grid))
+}
+
+// EditParticipant saves the organizer's correction and, when asked
+// and possible, tells the participant by email.
+func (h *Handler) EditParticipant(w http.ResponseWriter, r *http.Request) {
+	p, base, ok := h.adminContext(w, r)
+	if !ok {
+		return
+	}
+	id, ok := h.pathID(w, r, "participantID")
+	if !ok || !h.parseForm(w, r) {
+		return
+	}
+	votes := parseVotes(r.PostForm)
+	pa, err := h.polls.EditParticipant(r.Context(), p, id, r.PostForm.Get("name"), votes)
+	if err != nil {
+		status, msgID := errStatus(err)
+		if status >= 500 || status == http.StatusNotFound {
+			h.domainError(w, r, err)
+			return
+		}
+		pa, perr := h.polls.Participant(r.Context(), p, id)
+		if perr != nil {
+			h.domainError(w, r, perr)
+			return
+		}
+		h.renderEditParticipant(w, r, status, p, base, pa, func(g *templates.PollPageProps) {
+			g.VoteError = g.Loc.T(msgID)
+			g.VoteErrorField = errField(err)
+			g.Draft = &templates.VoteDraft{Name: r.PostForm.Get("name"), Email: pa.Email, Votes: votes}
+		})
+		return
+	}
+	flash := "1"
+	if r.PostForm.Get("notify") == "1" && pa.Email != "" && h.mailer.Enabled() {
+		if err := h.mailAnswersEdited(r, p, pa); err != nil {
+			h.log.ErrorContext(r.Context(), "send answers edited", "error", err)
+			flash = "mailfailed"
+		} else {
+			flash = "notified"
+		}
+	}
+	redirect(w, r, base+"?edited="+flash)
+}
+
+// mailAnswersEdited tells a participant the organizer changed their
+// answers, listing them as they now stand, in the language they voted
+// in. No edit link: it exists only hashed, and the email goes to an
+// address the organizer did not prove.
+func (h *Handler) mailAnswersEdited(r *http.Request, p poll.Poll, pa poll.Participant) error {
+	loc := h.tr.Locale(pa.Locale, h.locale(r).Lang)
+	v, err := h.polls.View(r.Context(), p)
+	if err != nil {
+		return err
+	}
+	var lines []string
+	for _, o := range v.Options {
+		answer := loc.T("vote.noanswer")
+		if val, ok := v.Votes[pa.ID][o.ID]; ok {
+			answer = loc.T(voteKey(val))
+		}
+		lines = append(lines, "• "+templates.OptionLabel(loc.Lang, o, p.TZ())+" — "+answer)
+	}
+	answers := strings.Join(lines, "\n")
+	if p.Kind == poll.KindTimed {
+		answers += "\n\n" + loc.TD("email.answers_edited.zone", map[string]any{"Zone": p.Timezone})
+	}
+	data := map[string]any{"Title": p.Title, "Name": pa.Name, "Answers": answers}
+	return h.sendMail(r.Context(), pa.Email,
+		loc.TD("email.answers_edited.subject", data), loc.TD("email.answers_edited.body", data),
+		loc.T("email.cta_open"), h.baseURL+"/polls/"+p.PublicID,
+	)
+}
+
+// voteKey is the message id naming a vote value.
+func voteKey(v poll.VoteValue) string {
+	switch v {
+	case poll.VoteYes:
+		return "vote.yes"
+	case poll.VoteIfNeedBe:
+		return "vote.ifneedbe"
+	case poll.VoteNo:
+		return "vote.no"
+	}
+	return "vote.noanswer"
 }

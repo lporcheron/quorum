@@ -483,6 +483,62 @@ func (s *Service) UpdateVotes(ctx context.Context, p Poll, participant Participa
 	})
 }
 
+// Participant returns one row of p by internal id, or ErrNotFound.
+func (s *Service) Participant(ctx context.Context, p Poll, participantID int64) (Participant, error) {
+	row, err := s.store.GetParticipant(ctx, sqlite.GetParticipantParams{ID: participantID, PollID: p.ID})
+	if errors.Is(err, sql.ErrNoRows) {
+		return Participant{}, ErrNotFound
+	}
+	if err != nil {
+		return Participant{}, fmt.Errorf("get participant: %w", err)
+	}
+	return participantFromRow(row)
+}
+
+// EditParticipant is the organizer correcting someone's row: a new
+// name and ballot, the participant's email and language untouched.
+// Unlike the voter's own edit it works whatever the poll's state — an
+// answer that changes after the decision still matters to whoever
+// counts heads. Options absent from votes become "no answer".
+func (s *Service) EditParticipant(ctx context.Context, p Poll, participantID int64, name string, votes map[int64]VoteValue) (Participant, error) {
+	pa, err := s.Participant(ctx, p, participantID)
+	if err != nil {
+		return Participant{}, err
+	}
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return Participant{}, ErrNameRequired
+	}
+	votes, err = s.validVotes(ctx, p, votes)
+	if err != nil {
+		return Participant{}, err
+	}
+	now := s.now()
+	err = s.store.Tx(ctx, func(q *sqlite.Queries) error {
+		if err := q.UpdateParticipant(ctx, sqlite.UpdateParticipantParams{
+			ID:        pa.ID,
+			Name:      name,
+			Email:     nullString(pa.Email),
+			Locale:    nullString(pa.Locale),
+			UpdatedAt: store.FormatTime(now),
+		}); err != nil {
+			return fmt.Errorf("update participant: %w", err)
+		}
+		if err := q.DeleteParticipantVotes(ctx, pa.ID); err != nil {
+			return fmt.Errorf("clear votes: %w", err)
+		}
+		if err := insertVotes(ctx, q, pa.ID, votes, now); err != nil {
+			return err
+		}
+		return extendRetention(ctx, q, p, now)
+	})
+	if err != nil {
+		return Participant{}, err
+	}
+	pa.Name = name
+	return pa, nil
+}
+
 func insertVotes(ctx context.Context, q *sqlite.Queries, participantID int64, votes map[int64]VoteValue, now time.Time) error {
 	for optionID, val := range votes {
 		if err := q.UpsertVote(ctx, sqlite.UpsertVoteParams{

@@ -31,6 +31,14 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 		if a.Saved {
 			<p role="status" class="notice mt-6">{ a.Loc.T("admin.saved") }</p>
 		}
+		switch a.Edited {
+			case "1":
+				<p role="status" class="notice mt-6">{ a.Loc.T("admin.edited") }</p>
+			case "notified":
+				<p role="status" class="notice mt-6">{ a.Loc.T("admin.edited_notified") }</p>
+			case "mailfailed":
+				<p role="alert" class="error mt-6">{ a.Loc.T("admin.edited_mail_failed") }</p>
+		}
 		if a.Moved {
 			<p role="status" class="notice mt-6">{ a.Loc.TD("admin.moved", map[string]any{"Space": a.SpaceName}) }</p>
 		}
@@ -214,10 +222,13 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 									<span class="ml-2 font-mono text-xs text-ink/70">{ pa.Email }</span>
 								}
 							</span>
-							<form method="post" action={ templ.URL(a.adminPath("/participants/" + itoa(pa.ID) + "/delete")) }>
-								@csrfField()
-								<button class="btn-link text-xs" type="submit" data-confirm={ a.Loc.T("admin.confirm_remove_participant") }>{ a.Loc.T("admin.remove_participant") }</button>
-							</form>
+							<span class="flex items-center gap-4">
+								<a class="text-xs underline" href={ templ.URL(a.adminPath("/participants/" + itoa(pa.ID))) }>{ a.Loc.T("admin.edit_participant") }</a>
+								<form method="post" action={ templ.URL(a.adminPath("/participants/" + itoa(pa.ID) + "/delete")) }>
+									@csrfField()
+									<button class="btn-link text-xs" type="submit" data-confirm={ a.Loc.T("admin.confirm_remove_participant") }>{ a.Loc.T("admin.remove_participant") }</button>
+								</form>
+							</span>
 						</li>
 					}
 				</ul>
@@ -303,5 +314,49 @@ templ AdminPage(a AdminProps, grid PollPageProps) {
 				</form>
 			</div>
 		</section>
+	}
+}
+
+// EditParticipantPage lets the organizer correct one participant's row:
+// their name and every answer, with the same three-state controls as
+// the ballot. It works without JavaScript.
+templ EditParticipantPage(a AdminProps, grid PollPageProps) {
+	@layoutWithMeta(a.Loc, pageTitle(ctx, a.Poll.Title), a.User, noindexMeta()) {
+		<p class="mt-8 text-sm"><a class="underline" href={ templ.URL(a.BasePath) }>← { a.Poll.Title }</a></p>
+		<h1 class="mt-2 font-display text-3xl font-semibold tracking-tight">{ a.Loc.TD("admin.edit_heading", map[string]any{"Name": grid.Me.Name}) }</h1>
+		<p class="mt-2 max-w-prose text-sm text-ink/70">{ a.Loc.T("admin.edit_intro") }</p>
+		<form method="post" action={ templ.URL(a.adminPath("/participants/" + itoa(grid.Me.ID))) } class="qvote mt-6" data-unsaved-guard>
+			@csrfField()
+			if grid.VoteError != "" {
+				<p class="error" role="alert" id="vote-error">{ grid.VoteError }</p>
+			}
+			<label class="mt-3 block">
+				<span class="lbl">{ a.Loc.T("admin.edit_name") }</span>
+				<input class="field" type="text" name="name" required value={ meName(grid) } { fieldAttrs(grid.VoteErrorField == "name", "vote-error")... }/>
+			</label>
+			if a.Poll.Kind == poll.KindTimed {
+				<p class="mt-4 text-xs text-ink/70">{ a.Loc.TD("admin.times_in", map[string]any{"Zone": grid.TZName}) }</p>
+			}
+			<div class="mt-2 divide-y divide-ink/10 border-y border-ink/15">
+				for _, o := range a.View.Options {
+					<div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-2 py-2.5 hover:bg-ink/5">
+						<span class="min-w-40 flex-1 text-sm">{ OptionLabel(a.lang(), o, grid.TZ) }</span>
+						@segControl(grid, o)
+					</div>
+				}
+			</div>
+			if grid.Me.Email != "" && a.MailEnabled {
+				<label class="mt-4 flex items-center gap-2 text-sm">
+					<input type="checkbox" name="notify" value="1" checked/>
+					<span>{ a.Loc.T("admin.edit_notify") } <span class="font-mono text-xs">{ grid.Me.Email }</span></span>
+				</label>
+			} else if grid.Me.Email == "" {
+				<p class="mt-4 text-xs text-ink/70">{ a.Loc.T("admin.edit_no_email") }</p>
+			}
+			<div class="mt-4 flex flex-wrap items-center gap-4">
+				<button class="btn btn-primary" type="submit">{ a.Loc.T("admin.edit_submit") }</button>
+				<a class="text-sm underline" href={ templ.URL(a.BasePath) }>{ a.Loc.T("admin.edit_cancel") }</a>
+			</div>
+		</form>
 	}
 }

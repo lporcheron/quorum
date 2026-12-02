@@ -274,6 +274,9 @@ type AdminProps struct {
 	SpaceName string
 	Spaces    []space.Membership
 	Moved     bool
+	// Edited flashes a corrected participant row: "1", "notified" when
+	// the participant was emailed, "mailfailed" when that email failed.
+	Edited string
 }
 
 // moveTargets are the spaces the poll can move to: every space of the

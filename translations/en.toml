@@ -973,3 +973,47 @@ other = "The poll keeps its links, votes and comments."
 
 [admin.moved]
 other = "The poll now lives in {{.Space}}."
+
+# ---- organizer correcting a participant ----
+
+[admin.edit_participant]
+other = "Edit answers"
+
+[admin.edit_heading]
+other = "Answers of {{.Name}}"
+
+[admin.edit_intro]
+other = "Correct this row when someone tells you their availability changed. Options left unanswered show as “no answer”."
+
+[admin.edit_name]
+other = "Name"
+
+[admin.edit_notify]
+other = "Email the new answers to"
+
+[admin.edit_no_email]
+other = "This participant left no email: they will not be told about the change."
+
+[admin.edit_submit]
+other = "Save the answers"
+
+[admin.edit_cancel]
+other = "Back without saving"
+
+[admin.edited]
+other = "Answers saved."
+
+[admin.edited_notified]
+other = "Answers saved. The participant got an email with them."
+
+[admin.edited_mail_failed]
+other = "Answers saved, but the email to the participant could not be sent. Check the mail settings, or tell them yourself."
+
+[email.answers_edited.subject]
+other = "Your answers on “{{.Title}}” changed"
+
+[email.answers_edited.body]
+other = "Hello {{.Name}},\n\nThe organizer of “{{.Title}}” updated your answers. They now read:\n\n{{.Answers}}\n\nIf this does not match your availability, open the poll and change them, or let the organizer know."
+
+[email.answers_edited.zone]
+other = "Times in {{.Zone}}."
