@@ -24,7 +24,7 @@ else
 endif
 TAILWIND := $(TOOLS)/tailwindcss-$(TAILWIND_VERSION)
 
-GOLANGCI_VERSION := v2.15.0
+GOLANGCI_VERSION := v2.16.0
 GOLANGCI := $(TOOLS)/golangci/$(GOLANGCI_VERSION)/golangci-lint
 
 .PHONY: build run dev test test-postgres lint generate css js clean screenshots
